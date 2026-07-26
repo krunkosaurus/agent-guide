@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent control — reference card</title>
+<style>
+/* ─────────────────────────────────────────────────────────────
+   Agent control reference card
+   Two-ink printing on sage card stock: ink black + spot blue,
+   with ochre reserved for caution marks only.
+   ───────────────────────────────────────────────────────────── */
+
+:root{
+  --card:      #D9DCD4;
+  --card-deep: #C9CDC3;
+  --panel:     #EDEFE9;
+  --panel-hi:  #FAFBF7;
+
+  --ink:      #171A16;
+  --ink-mid:  #4E544A;
+  --rule:     #B4BAAD;
+  --rule-soft:#C6CABE;
+
+  --spot:      #17458C;
+  --spot-soft: #DCE2EE;
+  --caution:   #7D5709;
+  --caution-soft:#EDE4CC;
+
+  --f-label: Futura, "Futura PT", "Century Gothic", "URW Gothic", ui-sans-serif, system-ui, sans-serif;
+  --f-prose: Charter, "Bitstream Charter", "Iowan Old Style", "Source Serif Pro", Georgia, serif;
+  --f-input: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+
+  --gap: clamp(1.25rem, 3vw, 2.5rem);
+}
+
+*{ box-sizing:border-box; }
+
+html{ -webkit-text-size-adjust:100%; }
+
+body{
+  margin:0;
+  background:var(--card);
+  color:var(--ink);
+  font-family:var(--f-prose);
+  font-size:16px;
+  line-height:1.55;
+  /* faint card-stock tooth */
+  background-image:
+    radial-gradient(rgba(23,26,22,.028) 1px, transparent 1px);
+  background-size:3px 3px;
+}
+
+.wrap{
+  max-width:1160px;
+  margin:0 auto;
+  padding:var(--gap) clamp(1rem,3vw,2rem) 4rem;
+}
+
+/* ── shared type roles ─────────────────────────────────────── */
+
+.label{
+  font-family:var(--f-label);
+  text-transform:uppercase;
+  letter-spacing:.16em;
+  font-size:.68rem;
+  line-height:1.4;
+}
+
+code, .mono{ font-family:var(--f-input); }
+
+/* ── masthead ──────────────────────────────────────────────── */
+
+header.masthead{
+  border-top:2px solid var(--ink);
+  padding-top:.85rem;
+}
+
+.eyebrow{
+  display:flex;
+  flex-wrap:wrap;
+  gap:.5rem 1.25rem;
+  justify-content:space-between;
+  color:var(--ink-mid);
+}
+
+h1{
+  font-family:var(--f-label);
+  font-weight:500;
+  text-transform:uppercase;
+  letter-spacing:.05em;
+  font-size:clamp(2.4rem,7vw,4.5rem);
+  line-height:.95;
+  margin:.5rem 0 0;
+}
+
+.deck{
+  max-width:46ch;
+  margin:1.1rem 0 0;
+  font-size:1.06rem;
+  color:var(--ink-mid);
+}
+.deck strong{ color:var(--ink); font-weight:600; }
+
+/* ── hero: one key, five meanings ──────────────────────────── */
+
+.thesis{
+  margin:clamp(2.5rem,6vw,4.5rem) 0 0;
+  border:1px solid var(--rule);
+  background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,0));
+  padding:clamp(1.5rem,4vw,2.5rem) clamp(1rem,3vw,2rem) clamp(1.75rem,4vw,2.5rem);
+}
+
+.thesis-head{
+  text-align:center;
+  color:var(--ink-mid);
+  margin-bottom:1.75rem;
+}
+
+.stem{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+
+.stem-line{
+  width:1px;
+  height:1.75rem;
+  background:var(--rule);
+  transform-origin:top;
+  animation:grow-y .3s ease-out .34s both;
+}
+
+.bus{
+  height:1px;
+  background:var(--rule);
+  width:min(100%, 62rem);
+  margin:0 auto;
+  transform-origin:center;
+  animation:grow-x .45s cubic-bezier(.4,0,.2,1) .5s both;
+}
+
+.branches{
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:.5rem;
+  width:min(100%, 62rem);
+  margin:0 auto;
+}
+
+.branch{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  text-align:center;
+  padding-top:0;
+  animation:rise .4s ease-out both;
+}
+.branch::before{
+  content:"";
+  width:1px;
+  height:1.4rem;
+  background:var(--rule);
+}
+.branch:nth-child(1){ animation-delay:.86s }
+.branch:nth-child(2){ animation-delay:.93s }
+.branch:nth-child(3){ animation-delay:1s }
+.branch:nth-child(4){ animation-delay:1.07s }
+.branch:nth-child(5){ animation-delay:1.14s }
+
+.branch .who{
+  font-family:var(--f-label);
+  text-transform:uppercase;
+  letter-spacing:.1em;
+  font-size:.66rem;
+  color:var(--ink-mid);
+  margin-top:.6rem;
+}
+.branch .what{
+  font-family:var(--f-label);
+  font-size:.94rem;
+  letter-spacing:.02em;
+  margin-top:.3rem;
+  max-width:11ch;
+}
+.branch.is-steer .what{ color:var(--ink-mid); font-weight:400; }
+.branch.is-stop  .what{ color:var(--caution); font-weight:600; }
+.branch.is-wait  .what{ color:var(--spot); font-weight:600; }
+
+.thesis-foot{
+  text-align:center;
+  margin:2rem auto 0;
+  max-width:52ch;
+  font-size:.94rem;
+  color:var(--ink-mid);
+}
+
+@keyframes grow-y{ from{ transform:scaleY(0) } to{ transform:scaleY(1) } }
+@keyframes grow-x{ from{ transform:scaleX(0) } to{ transform:scaleX(1) } }
+@keyframes rise{ from{ opacity:0; transform:translateY(6px) } to{ opacity:1; transform:none } }
+@keyframes tap{
+  0%{ transform:translateY(0) } 45%{ transform:translateY(3px) } 100%{ transform:translateY(0) }
+}
+.hero-key{ animation:tap .34s ease-in-out .1s both; }
+
+/* ── physical objects: key / cmd / mode / socket ───────────── */
+
+.key{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:3.25em;
+  min-height:2.15em;
+  padding:.36em .62em .4em;
+  background:linear-gradient(180deg,var(--panel-hi),var(--panel));
+  border:1px solid var(--rule);
+  border-bottom:3px solid #A3A99B;
+  border-radius:6px;
+  font-family:var(--f-input);
+  font-size:.82rem;
+  letter-spacing:.01em;
+  color:var(--ink);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75), 0 1px 2px rgba(23,26,22,.13);
+}
+.key.xl{ font-size:1.15rem; min-width:5.5em; min-height:3.1em; border-bottom-width:5px; border-radius:9px; }
+
+.cmd{
+  display:inline-block;
+  font-family:var(--f-input);
+  font-size:.8rem;
+  color:var(--spot);
+  background:var(--spot-soft);
+  padding:.34em .5em;
+  border-radius:3px;
+  border-bottom:1px solid rgba(23,69,140,.32);
+  max-width:100%;
+  overflow-wrap:anywhere;
+}
+
+.mode{
+  display:inline-flex;
+  align-items:center;
+  gap:.45em;
+  font-family:var(--f-input);
+  font-size:.78rem;
+  color:var(--ink);
+  background:var(--card-deep);
+  padding:.3em .6em .3em .42em;
+  border-radius:999px;
+  border:1px solid var(--rule);
+  box-shadow:inset 0 1px 2px rgba(23,26,22,.1);
+  max-width:100%;
+  overflow-wrap:anywhere;
+}
+.mode::before{
+  content:"";
+  flex:none;
+  width:.5em; height:.5em;
+  border-radius:50%;
+  background:var(--spot);
+  box-shadow:0 0 0 2px rgba(23,69,140,.16);
+}
+
+.socket{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:3.25em;
+  min-height:2.15em;
+  padding:.3em .55em;
+  border-radius:6px;
+  background:var(--card-deep);
+  box-shadow:inset 0 2px 4px rgba(23,26,22,.17), inset 0 -1px 0 rgba(255,255,255,.4);
+  color:var(--ink-mid);
+  font-family:var(--f-input);
+  font-size:.9rem;
+}
+
+/* verification marks */
+.vm{
+  font-size:.62rem;
+  vertical-align:.45em;
+  margin-left:.28em;
+  font-family:var(--f-label);
+}
+.vm.local{ color:var(--caution); }
+.vm.ver{ color:var(--spot); }
+.marked{ border-bottom:1px dotted currentColor; }
+
+/* ── legend ────────────────────────────────────────────────── */
+
+.legend{
+  margin:clamp(2.5rem,6vw,4rem) 0 1.5rem;
+  border-top:1px solid var(--rule);
+  padding-top:1.25rem;
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:1.1rem 1.75rem;
+}
+@media (max-width:760px){ .legend{ grid-template-columns:repeat(2,1fr); } }
+@media (max-width:440px){ .legend{ grid-template-columns:1fr; } }
+.legend-item{ display:flex; gap:.7rem; align-items:flex-start; }
+.legend-item .cmd,
+.legend-item .mode,
+.legend-item .key{ flex:none; white-space:nowrap; overflow-wrap:normal; }
+.legend-mark{
+  flex:none;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:2.15em; height:2.15em;
+  font-size:1rem;
+  line-height:1;
+}
+.legend-mark .vm{ font-size:1.1rem; vertical-align:0; margin:0; }
+.legend-item .txt{ font-size:.83rem; color:var(--ink-mid); line-height:1.4; }
+.legend-item .txt b{
+  display:block;
+  font-family:var(--f-label);
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  font-size:.63rem;
+  color:var(--ink);
+  font-weight:500;
+  margin-bottom:.15rem;
+}
+
+/* ── matrix ────────────────────────────────────────────────── */
+
+.matrix{
+  width:100%;
+  border-collapse:collapse;
+  table-layout:fixed;
+}
+
+.matrix thead th{
+  position:sticky;
+  top:0;
+  z-index:3;
+  background:var(--card);
+  vertical-align:bottom;
+  text-align:left;
+  padding:.9rem .7rem .7rem;
+  border-bottom:2px solid var(--ink);
+  box-shadow:0 1px 0 var(--card);
+}
+.matrix thead th.corner{ width:8.5rem; }
+
+.op-name{
+  display:block;
+  font-family:var(--f-label);
+  text-transform:uppercase;
+  letter-spacing:.1em;
+  font-size:.75rem;
+  font-weight:500;
+}
+.op-def{
+  display:block;
+  margin-top:.3rem;
+  font-size:.74rem;
+  line-height:1.35;
+  color:var(--ink-mid);
+  font-weight:400;
+}
+
+.matrix tbody th.agent-name{
+  text-align:left;
+  vertical-align:top;
+  padding:1rem .7rem;
+  border-bottom:1px solid var(--rule);
+  font-weight:400;
+}
+.agent-name .nm{
+  display:block;
+  font-family:var(--f-label);
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  font-size:.86rem;
+  font-weight:500;
+}
+.agent-name .ver{
+  display:block;
+  font-family:var(--f-input);
+  font-size:.7rem;
+  color:var(--ink-mid);
+  margin-top:.2rem;
+}
+
+.matrix tbody td.cell-td{
+  padding:0;
+  border-bottom:1px solid var(--rule);
+  border-left:1px solid var(--rule-soft);
+  vertical-align:top;
+}
+
+.cell{
+  display:block;
+  width:100%;
+  border:0;
+  background:none;
+  font:inherit;
+  color:inherit;
+  text-align:left;
+  padding:1rem .7rem;
+  cursor:pointer;
+  position:relative;
+  transition:background .12s ease;
+}
+.cell:hover{ background:rgba(255,255,255,.42); }
+.cell:focus-visible{
+  outline:2px solid var(--spot);
+  outline-offset:-2px;
+}
+.cell[aria-expanded="true"]{ background:rgba(255,255,255,.62); }
+.cell[aria-expanded="true"]::before{
+  content:"";
+  position:absolute;
+  left:0; top:0; bottom:0;
+  width:3px;
+  background:var(--spot);
+}
+.cell:active .key{ transform:translateY(2px); border-bottom-width:1px; margin-bottom:2px; }
+
+/* mode pills carry the longest labels; hold them to one line in the grid */
+.cell .mode{ font-size:.72rem; }
+
+.cell .sub{
+  display:block;
+  margin-top:.5rem;
+  font-family:var(--f-label);
+  text-transform:uppercase;
+  letter-spacing:.09em;
+  font-size:.6rem;
+  color:var(--ink-mid);
+  line-height:1.45;
+}
+
+/* ── detail panel ──────────────────────────────────────────── */
+
+tr.detail-row td{ padding:0; border:0; }
+
+/* The shell carries the hidden attribute and no box of its own, so a collapsed
+   panel contributes zero height. All styling lives on .detail inside it. */
+.detail-shell{ display:block; }
+
+.detail{
+  border-bottom:1px solid var(--rule);
+  background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.2));
+  padding:1.5rem clamp(.7rem,2vw,1.5rem) 1.75rem;
+  display:grid;
+  grid-template-columns:minmax(9rem,15rem) 1fr;
+  gap:1.5rem clamp(1.5rem,4vw,3rem);
+}
+/* grid items default to min-width:auto and refuse to shrink below their
+   content, which lets the wide code examples push the page sideways */
+.detail > *{ min-width:0; }
+
+.detail-head{
+  grid-column:1 / -1;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  gap:.5rem .75rem;
+  border-bottom:1px solid var(--rule-soft);
+  padding-bottom:.7rem;
+  margin-bottom:.25rem;
+}
+.detail-head .who{
+  font-family:var(--f-label);
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  font-size:.72rem;
+}
+.detail-head .sep{ color:var(--rule); }
+.detail-head .op{
+  font-family:var(--f-label);
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  font-size:.72rem;
+  color:var(--ink-mid);
+}
+.detail-close{
+  margin-left:auto;
+  border:1px solid var(--rule);
+  background:none;
+  border-radius:3px;
+  cursor:pointer;
+  font-family:var(--f-label);
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  font-size:.6rem;
+  color:var(--ink-mid);
+  padding:.3em .6em;
+}
+.detail-close:hover{ background:rgba(255,255,255,.6); color:var(--ink); }
+.detail-close:focus-visible{ outline:2px solid var(--spot); outline-offset:2px; }
+
+.detail-token{ align-self:start; }
+.detail-token .cap{
+  display:block;
+  font-family:var(--f-label);
+  text-transform:uppercase;
+  letter-spacing:.11em;
+  font-size:.6rem;
+  color:var(--ink-mid);
+  margin-top:.7rem;
+  line-height:1.5;
+}
+
+.detail-body p{ margin:0 0 .85rem; max-width:62ch; }
+.detail-body p:last-child{ margin-bottom:0; }
+
+.note{
+  border-left:2px solid var(--rule);
+  padding-left:.85rem;
+  font-size:.9rem;
+  color:var(--ink-mid);
+  max-width:60ch;
+}
+.note.warn{ border-left-color:var(--caution); background:var(--caution-soft); padding:.55rem .85rem; color:#5F430A; }
+.note b{
+  font-family:var(--f-label);
+  text-transform:uppercase;
+  letter-spacing:.11em;
+  font-size:.6rem;
+  font-weight:500;
+  display:block;
+  margin-bottom:.2rem;
+}
+
+pre.example{
+  margin:.9rem 0 0;
+  max-width:100%;
+  font-family:var(--f-input);
+  font-size:.78rem;
+  line-height:1.65;
+  background:var(--panel);
+  border:1px solid var(--rule);
+  border-left:2px solid var(--spot);
+  padding:.8rem .9rem;
+  overflow-x:auto;
+  white-space:pre;
+  color:var(--ink);
+}
+
+/* ── footer ────────────────────────────────────────────────── */
+
+footer{
+  margin-top:clamp(3rem,7vw,5rem);
+  border-top:2px solid var(--ink);
+  padding-top:1.5rem;
+}
+.foot-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));
+  gap:2rem;
+}
+.foot-grid h2{
+  font-family:var(--f-label);
+  text-transform:uppercase;
+  letter-spacing:.14em;
+  font-size:.66rem;
+  font-weight:500;
+  margin:0 0 .7rem;
+}
+.foot-grid p, .foot-grid li{ font-size:.86rem; color:var(--ink-mid); }
+.foot-grid ul{ margin:0; padding:0; list-style:none; }
+.foot-grid li{ margin-bottom:.4rem; line-height:1.4; }
+.foot-grid a{ color:var(--spot); text-decoration:none; border-bottom:1px solid rgba(23,69,140,.3); }
+.foot-grid a:hover{ border-bottom-color:var(--spot); }
+.foot-grid a:focus-visible{ outline:2px solid var(--spot); outline-offset:2px; }
+.src-agent{
+  font-family:var(--f-label);
+  text-transform:uppercase;
+  letter-spacing:.1em;
+  font-size:.6rem;
+  color:var(--ink);
+  display:block;
+  margin:.9rem 0 .3rem;
+}
+.src-agent:first-child{ margin-top:0; }
+
+.colophon{
+  margin-top:2.5rem;
+  padding-top:1rem;
+  border-top:1px solid var(--rule);
+  font-size:.78rem;
+  color:var(--ink-mid);
+  display:flex;
+  flex-wrap:wrap;
+  gap:.5rem 1.5rem;
+  justify-content:space-between;
+}
+
+/* ── narrow: matrix restacks into per-agent cards ──────────── */
+
+@media (max-width:900px){
+  .matrix, .matrix tbody, .matrix tr, .matrix th, .matrix td{ display:block; }
+  .matrix thead{ display:none; }
+  /* a table-caption inside a block-ified table shrink-wraps; force it full width */
+  .matrix caption{ display:block; width:100%; }
+
+  .matrix tbody tr.agent-row{
+    border:1px solid var(--rule);
+    background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0));
+    margin-bottom:1.25rem;
+  }
+  .matrix tbody th.agent-name{
+    border-bottom:1px solid var(--ink);
+    padding:.8rem .9rem;
+  }
+  .matrix tbody td.cell-td{
+    border-left:0;
+    border-bottom:1px solid var(--rule-soft);
+  }
+  .matrix tbody tr.agent-row td.cell-td:last-child{ border-bottom:0; }
+
+  .cell{
+    display:grid;
+    grid-template-columns:6.5rem minmax(0,1fr);
+    gap:.9rem;
+    align-items:start;
+    padding:.9rem;
+  }
+  .cell::after{
+    content:attr(data-op);
+    grid-row:1;
+    grid-column:1;
+    font-family:var(--f-label);
+    text-transform:uppercase;
+    letter-spacing:.1em;
+    font-size:.62rem;
+    color:var(--ink-mid);
+    padding-top:.55rem;
+  }
+  .cell .token-slot{ grid-row:1; grid-column:2; }
+  .cell .sub{ grid-row:2; grid-column:2; margin-top:.4rem; }
+
+  .detail{ grid-template-columns:1fr; border:1px solid var(--rule); border-top:0; }
+  tr.detail-row{ margin-top:-1.25rem; margin-bottom:1.25rem; }
+}
+
+@media (max-width:520px){
+  .branches{ grid-template-columns:repeat(2,1fr); gap:1.25rem .5rem; }
+  .bus{ display:none; }
+  .stem-line{ height:1rem; }
+  .branch::before{ height:.8rem; }
+  .cell{ grid-template-columns:1fr; }
+  .cell::after{ grid-row:1; grid-column:1; padding-top:0; }
+  .cell .token-slot{ grid-row:2; grid-column:1; margin-top:.45rem; }
+  .cell .sub{ grid-row:3; grid-column:1; }
+}
+
+/* ── reduced motion ────────────────────────────────────────── */
+
+@media (prefers-reduced-motion:reduce){
+  *, *::before, *::after{
+    animation-duration:.001ms !important;
+    animation-delay:0s !important;
+    transition-duration:.001ms !important;
+  }
+}
+
+/* ── print: the whole card, every detail open ──────────────── */
+
+@media print{
+  body{ background:#fff; background-image:none; color:#000; }
+  .thesis{ break-inside:avoid; }
+  .detail-shell[hidden]{ display:block !important; content-visibility:visible !important; }
+  .detail{ break-inside:avoid; }
+  .detail-close{ display:none; }
+  .cell{ cursor:default; }
+  .matrix thead th{ position:static; }
+  a[href]::after{ content:" (" attr(href) ")"; font-size:.7em; color:#555; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="masthead">
+  <div class="eyebrow label">
+    <span>Command-line agents</span>
+    <span>Verified 2026-07-25</span>
+  </div>
+  <h1>Agent<br>control</h1>
+  <p class="deck">
+    Six ways to take hold of a run that is already moving, across five command-line
+    agents. The gestures are <strong>not interchangeable</strong> — the same key
+    means different things in different tools.
+  </p>
+</header>
+
+<section class="thesis" aria-labelledby="thesis-h">
+  <p class="thesis-head label" id="thesis-h">You press Enter while the agent is working</p>
+
+  <div class="stem">
+    <span class="key xl hero-key" aria-hidden="true">Enter</span>
+    <span class="stem-line" aria-hidden="true"></span>
+  </div>
+  <div class="bus" aria-hidden="true"></div>
+
+  <div class="branches">
+    <div class="branch is-steer"><span class="who">Claude Code</span><span class="what">steers the run</span></div>
+    <div class="branch is-steer"><span class="who">Codex</span><span class="what">steers the run</span></div>
+    <div class="branch is-stop"><span class="who">Hermes</span><span class="what">interrupts the run</span></div>
+    <div class="branch is-steer"><span class="who">OpenCode</span><span class="what">steers the run</span></div>
+    <div class="branch is-wait"><span class="who">OpenClaw</span><span class="what">waits for later</span></div>
+  </div>
+
+  <p class="thesis-foot">
+    One habit, five outcomes. Hermes aborts what it was doing; OpenClaw holds your
+    message until the turn ends. That is the reason this card exists.
+  </p>
+</section>
+
+<section class="legend" aria-label="How to read this card">
+  <div class="legend-item">
+    <span class="key" aria-hidden="true">Esc</span>
+    <span class="txt"><b>A key</b>Press it. Nothing to type.</span>
+  </div>
+  <div class="legend-item">
+    <span class="cmd" aria-hidden="true">/queue</span>
+    <span class="txt"><b>A command</b>Type it, once, per message.</span>
+  </div>
+  <div class="legend-item">
+    <span class="mode" aria-hidden="true">/queue steer</span>
+    <span class="txt"><b>A mode</b>Set it once. It stays set.</span>
+  </div>
+  <div class="legend-item">
+    <span class="socket" aria-hidden="true">—</span>
+    <span class="txt"><b>No native support</b>The workaround is named in the cell.</span>
+  </div>
+  <div class="legend-item">
+    <span class="legend-mark" aria-hidden="true"><span class="vm local">△</span></span>
+    <span class="txt"><b>Locally verified</b>Seen in the installed build, not clearly documented.</span>
+  </div>
+  <div class="legend-item">
+    <span class="legend-mark" aria-hidden="true"><span class="vm ver">◇</span></span>
+    <span class="txt"><b>Version drift</b>Newer releases behave differently.</span>
+  </div>
+</section>
+
+<table class="matrix">
+  <caption class="label" style="text-align:left;padding-bottom:.75rem;color:var(--ink-mid)">
+    Select any cell for the full instruction
+  </caption>
+  <thead id="matrix-head"></thead>
+  <tbody id="matrix-body"></tbody>
+</table>
+
+<footer>
+  <div class="foot-grid">
+    <div>
+      <h2>Before you rely on this</h2>
+      <p>Compaction is lossy summarization. All five tools may drop low-priority
+      history when they compact. Put durable repository rules in
+      <code>AGENTS.md</code>, <code>CLAUDE.md</code>, or the tool's equivalent
+      rather than trusting chat history to survive.</p>
+      <p style="margin-top:.8rem">Every cell is pinned to the version in its row.
+      Check your own build before trusting a gesture.</p>
+    </div>
+    <div>
+      <h2>Installed versions</h2>
+      <ul id="versions"></ul>
+    </div>
+    <div>
+      <h2>Sources</h2>
+      <div id="sources"></div>
+    </div>
+  </div>
+  <div class="colophon">
+    <span>Derived from Agent-Control-Cheat-Sheet-Revised-2026-07-25.md</span>
+    <span>Verified 2026-07-25</span>
+  </div>
+</footer>
+
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   DATA — the single source of truth for this page.
+   Every field traces to Agent-Control-Cheat-Sheet-Revised-2026-07-25.md.
+   To correct the card, edit here and nowhere else.
+
+   t   type of object:  key | cmd | mode | none
+   g   the literal gesture shown in the grid
+   sub small caption under the gesture
+   v   verification:    doc | local | ver
+   d   full instruction
+   w   trap to avoid
+   n   verification note
+   x   copy-paste example
+   ═══════════════════════════════════════════════════════════════ */
+
+const OPS = [
+  { name:"Cancel & override", def:"Stop or redirect. Newest instructions win." },
+  { name:"Queue",  def:"Saved for a separate turn after the run finishes." },
+  { name:"Steer",  def:"Added to the run in flight, at its next safe boundary." },
+  { name:"Goal",   def:"Keep starting turns until a condition is met." },
+  { name:"Loop",   def:"Repeat a prompt on a timer or schedule." },
+  { name:"Compact",def:"Summarize old history to free context. Files untouched." }
+];
+
+const AGENTS = [
+  {
+    name:"Claude Code", ver:"2.1.218", id:"claude",
+    cells:[
+      { t:"key", g:"Esc", sub:"Esc Esc to get the text back", v:"doc",
+        d:"One Esc cancels the running tool or turn immediately, and the conversation keeps everything already finished, so you type the replacement yourself. Esc Esc is the separate gesture: it rewinds to an earlier point and prefills that message back into the composer for editing, optionally restoring the files Claude edited along with it.",
+        w:"One Esc does not hand your text back. Only the double press prefills the composer.",
+        n:"Installed 2.1.218 ships the tips “Double-tap esc to rewind the conversation to a previous point in time” and “Double-tap esc to rewind the code and/or conversation”, and carries internal state for “the rewind target and composer prefill for edit”. Rewinding does not undo files you edited manually or through Bash." },
+      { t:"key", g:"Enter", sub:"stacks, but does not defer", v:"local",
+        d:"Enter while Claude is working adds the message to a prompt queue, and you can keep typing and pressing Enter to stack several. Press Up to edit queued messages. The queue then drains into the run already in progress, at the next safe boundary, rather than waiting for the turn to end. So ordinary messages queue but do not defer, which makes this column and the next the same gesture. The exception is a slash command submitted mid-response: it runs as its own later turn.",
+        w:"Ctrl+S stashes the draft. It does not queue or submit it.",
+        n:"Installed 2.1.218 ships the hints “Hit Enter to queue up additional messages while Claude is working” and “Press up to edit queued messages”, and its internal command queue holds slash commands and ordinary prompts together. Public docs describe only the steering half." },
+      { t:"key", g:"Enter", sub:"the same Enter", v:"doc",
+        d:"Type the correction and press Enter. Claude reads it as soon as the current tool action completes and adjusts before deciding its next step." },
+      { t:"cmd", g:"/goal", sub:"clear · stop · off · reset", v:"doc",
+        d:"/goal <completion condition> starts or replaces the goal. Bare /goal shows status. /goal clear stops it, and stop, off, reset, none, and cancel are clear aliases in the tested version. A goal starts another turn as soon as the prior turn finishes, and stops when its evaluator confirms the condition.",
+        x:"/goal npm test exits 0 and npm run lint is clean" },
+      { t:"cmd", g:"/loop 5m", sub:"the only native loop", v:"doc",
+        d:"/loop 5m <prompt> repeats on a fixed interval. /loop <prompt> lets Claude choose the delay. Bare /loop runs its maintenance prompt. Press Esc while it waits to stop it. Unlike /goal, a loop waits between runs and continues until stopped, completed, or its scheduled-task lifetime expires.",
+        x:"/loop 5m check whether the deployment has finished" },
+      { t:"cmd", g:"/compact", sub:"takes instructions", v:"doc",
+        d:"/compact accepts optional instructions describing what to preserve.",
+        x:"/compact retain the implementation plan, test results, and unresolved risks" }
+    ]
+  },
+  {
+    name:"Codex", ver:"0.145.0", id:"codex",
+    cells:[
+      { t:"key", g:"Esc", sub:"one press, but it depends when", v:"local",
+        d:"Press Esc during the active run to interrupt it, then type and submit the replacement. Esc means something different once the run has stopped: with the composer empty, a single Esc steps back and prefills your last message for editing, and Enter confirms. So Codex needs one press where Claude Code needs two, but only from an empty composer.",
+        w:"Do not use /stop. It stops background terminals, not the foreground agent turn.",
+        n:"Foreground interruption was observed directly in installed 0.145.0, but the linked public command page does not clearly document that exact behavior. The step-back gesture is carried in the installed binary as “When the composer is empty, press Esc to step back and edit your last message; Enter confirms.”" },
+      { t:"key", g:"Tab", v:"doc",
+        d:"While Codex is working, type the follow-up and press Tab. This queues prompts, slash commands, and shell commands for the next turn." },
+      { t:"key", g:"Enter", v:"doc",
+        d:"While Codex is working, type your guidance and press Enter." },
+      { t:"cmd", g:"/goal", sub:"edit · pause · resume · clear", v:"doc",
+        d:"/goal <objective> sets it. Bare /goal shows it. /goal edit, /goal pause, /goal resume, and /goal clear manage it.",
+        x:"/goal Get the test suite green and preserve existing API behavior" },
+      { t:"none", sub:"use /goal instead",
+        d:"No native /loop in this CLI. Use /goal for outcome-driven repetition, or an external scheduler or Codex automation for timed work." },
+      { t:"cmd", g:"/compact", sub:"then confirm", v:"doc",
+        d:"Run /compact, then confirm. No focus argument is documented for this version." }
+    ]
+  },
+  {
+    name:"Hermes", ver:"0.19.0", id:"hermes",
+    cells:[
+      { t:"key", g:"Enter", sub:"default mode: /busy interrupt", v:"doc",
+        d:"The default busy mode is /busy interrupt: type replacement instructions and press Enter while Hermes is busy, and the active run is redirected. Ctrl+C cancels the current CLI turn outright.",
+        w:"In CLI and TUI, /stop stops background processes, not the foreground run. On messaging gateways, /stop can also interrupt the active agent." },
+      { t:"cmd", g:"/queue", sub:"or /q · /busy queue", v:"doc",
+        d:"/queue <prompt> or /q <prompt> queues one full next turn. /busy queue makes ordinary Enter submissions queue whenever Hermes is busy.",
+        x:"/queue After the current task, write a concise changelog" },
+      { t:"cmd", g:"/steer", sub:"or /busy steer", v:"doc",
+        d:"/steer <prompt> injects after the next tool call. /busy steer makes ordinary Enter submissions steer while busy.",
+        x:"/steer Use the smaller patch and do not modify public interfaces" },
+      { t:"cmd", g:"/goal", sub:"draft · wait · /subgoal", v:"doc",
+        d:"/goal <objective> starts it. /goal status, /goal show, /goal draft <objective>, /goal pause, /goal resume, and /goal clear manage it. Also supports /goal wait <pid>, /goal unwait, and /subgoal.",
+        x:"/goal draft Finish the migration with all tests passing" },
+      { t:"none", sub:"use /cron",
+        d:"No native /loop. Use /cron in-session, or create a scheduled task from the shell.",
+        x:'hermes cron create "every 5m" \\\n  "Check whether the deployment finished and report its state" \\\n  --name "Deploy check" \\\n  --deliver local' },
+      { t:"cmd", g:"/compress", sub:"/compact is an alias", v:"local",
+        d:"The canonical command is /compress. /compress <focus> preserves a topic. /compress here 2 keeps the newest two exchanges verbatim.",
+        n:"The installed 0.19.0 build also accepted /compact as an alias, and accepted a --preview option. Neither appears clearly in the public command reference.",
+        x:"/compress here 2" }
+    ]
+  },
+  {
+    name:"OpenCode", ver:"1.18.5", id:"opencode",
+    cells:[
+      { t:"key", g:"Esc", sub:"one press", v:"doc",
+        d:"Press Esc once to interrupt the active session, then submit your replacement instructions.",
+        w:"One press, not two. The “Esc twice” description in an earlier draft of this reference was incorrect." },
+      { t:"none", sub:"API and SDK only",
+        d:"The normal TUI does not expose a distinct gesture for submitting a new prompt as a deferred queue entry. The API and SDK support delivery: \"queue\" instead of the default steer. Ctrl+X, Q manages prompts that are already pending." },
+      { t:"key", g:"Enter", v:"doc",
+        d:"Press Enter during an active run. The inspected v1.18.5 core defaults prompt delivery to steer." },
+      { t:"none", sub:"not available",
+        d:"No native /goal in this CLI." },
+      { t:"none", sub:"external scheduler",
+        d:"No native /loop. Use an external scheduler or a custom integration." },
+      { t:"cmd", g:"/compact", sub:"or /summarize · ⌃X C", v:"doc",
+        d:"/compact or /summarize. The keyboard shortcut is Ctrl+X, then C." }
+    ]
+  },
+  {
+    name:"OpenClaw", ver:"2026.3.13", id:"openclaw",
+    cells:[
+      { t:"mode", g:"/queue interrupt", sub:"then /queue reset", v:"doc",
+        d:"Set /queue interrupt, then send the replacement: the active run is aborted and the newest message runs. Run /queue reset afterward if interruption should not remain the default. Alternatively, send /stop, then the replacement." },
+      { t:"mode", g:"/queue followup", sub:"installed default was collect", v:"doc",
+        d:"/queue followup makes each new message a separate later turn. /queue collect coalesces waiting messages into one follow-up, and was the installed version's default. /queue reset restores the configured default.",
+        n:"Current online documentation describes newer behavior in which queue mode defaults to steer. Installed 2026.3.13 defaulted to collect." },
+      { t:"mode", g:"/queue steer", sub:"then send normally", v:"doc",
+        d:"Set /queue steer, then send your guidance as an ordinary message.",
+        w:"In installed 2026.3.13, /steer <id> <message> targeted a subagent. The newer top-level /steer <message> syntax was not present." },
+      { t:"none", sub:"newer builds only", v:"ver",
+        d:"Not available in installed 2026.3.13. Newer OpenClaw releases document /goal <objective> or /goal start <objective>, plus status, edit, pause, resume, complete, block, and clear.",
+        n:"This is version drift. The installed build's help, bundled documentation, and command registry showed no /goal." },
+      { t:"none", sub:"use gateway cron",
+        d:"No native /loop. Use Gateway cron from the shell.",
+        x:'openclaw cron add \\\n  --name "Deploy check" \\\n  --every 5m \\\n  --session isolated \\\n  --message "Check whether the deployment finished" \\\n  --announce' },
+      { t:"cmd", g:"/compact", sub:"takes instructions", v:"doc",
+        d:"/compact accepts optional instructions describing what to preserve.",
+        x:"/compact Focus on decisions and unfinished work" }
+    ]
+  }
+];
+
+const SOURCES = [
+  { agent:"Claude Code", links:[
+    ["Interrupt and steer","https://code.claude.com/docs/en/how-claude-code-works#interrupt-and-steer"],
+    ["Commands reference","https://code.claude.com/docs/en/commands"],
+    ["Goals","https://code.claude.com/docs/en/goal"],
+    ["Scheduled tasks and /loop","https://code.claude.com/docs/en/scheduled-tasks"],
+    ["Keyboard shortcuts","https://code.claude.com/docs/en/keybindings"] ] },
+  { agent:"Codex", links:[
+    ["Developer commands and interactive shortcuts","https://learn.chatgpt.com/docs/developer-commands?surface=cli"] ] },
+  { agent:"Hermes", links:[
+    ["Slash commands reference","https://hermes-agent.nousresearch.com/docs/reference/slash-commands"],
+    ["Persistent goals","https://hermes-agent.nousresearch.com/docs/user-guide/features/goals"],
+    ["Scheduled tasks","https://hermes-agent.nousresearch.com/docs/user-guide/features/cron"] ] },
+  { agent:"OpenCode", links:[
+    ["TUI commands","https://opencode.ai/docs/tui/"],
+    ["Keybindings","https://opencode.ai/docs/keybinds/"],
+    ["Source at v1.18.5","https://github.com/anomalyco/opencode/tree/v1.18.5"] ] },
+  { agent:"OpenClaw", links:[
+    ["Command queue","https://docs.openclaw.ai/queue"],
+    ["Slash commands","https://docs.openclaw.ai/tools/slash-commands"],
+    ["Steering","https://docs.openclaw.ai/tools/steer"],
+    ["Goals in newer releases","https://docs.openclaw.ai/tools/goal"],
+    ["Cron and scheduled tasks","https://docs.openclaw.ai/cron"],
+    ["Compaction","https://docs.openclaw.ai/concepts/compaction"] ] }
+];
+
+/* ═══════════════════════════════════════════════════════════════
+   RENDER
+   ═══════════════════════════════════════════════════════════════ */
+
+const VMARK = { local:["△","locally verified"], ver:["◇","differs in newer releases"] };
+
+/** The physical object for a gesture: keycap, code chip, mode switch, or empty socket. */
+function tokenEl(cell, big){
+  const wrap = document.createElement("span");
+  wrap.className = "token-slot";
+
+  const el = document.createElement("span");
+  if(cell.t === "none"){
+    el.className = "socket";
+    el.textContent = "—";
+    el.setAttribute("aria-label","no native support");
+  } else {
+    el.className = cell.t === "key" ? "key" + (big ? " xl" : "") : cell.t;
+    el.textContent = cell.g;
+  }
+  wrap.appendChild(el);
+
+  if(cell.v && VMARK[cell.v]){
+    const [glyph, title] = VMARK[cell.v];
+    if(cell.t !== "none") el.classList.add("marked");
+    const m = document.createElement("span");
+    m.className = "vm " + cell.v;
+    m.textContent = glyph;
+    m.title = title;
+    wrap.appendChild(m);
+  }
+  return wrap;
+}
+
+function noteEl(text, kind, heading){
+  const d = document.createElement("div");
+  d.className = "note" + (kind ? " " + kind : "");
+  const b = document.createElement("b");
+  b.textContent = heading;
+  d.appendChild(b);
+  d.appendChild(document.createTextNode(text));
+  return d;
+}
+
+function detailEl(agent, opIndex, cell){
+  const shell = document.createElement("div");
+  shell.className = "detail-shell";
+  shell.id = `d-${agent.id}-${opIndex}`;
+  shell.setAttribute("hidden","until-found");
+
+  const wrapper = document.createElement("div");
+  wrapper.className = "detail";
+  shell.appendChild(wrapper);
+
+  const head = document.createElement("div");
+  head.className = "detail-head";
+  const who = document.createElement("span");
+  who.className = "who"; who.textContent = agent.name;
+  const sep = document.createElement("span");
+  sep.className = "sep"; sep.textContent = "/";
+  const op = document.createElement("span");
+  op.className = "op"; op.textContent = OPS[opIndex].name;
+  const close = document.createElement("button");
+  close.className = "detail-close"; close.type = "button";
+  close.textContent = "Close";
+  close.addEventListener("click", () => closeAll(true));
+  head.append(who, sep, op, close);
+  wrapper.appendChild(head);
+
+  const tok = document.createElement("div");
+  tok.className = "detail-token";
+  tok.appendChild(tokenEl(cell, cell.t === "key"));
+  if(cell.sub){
+    const cap = document.createElement("span");
+    cap.className = "cap"; cap.textContent = cell.sub;
+    tok.appendChild(cap);
+  }
+  wrapper.appendChild(tok);
+
+  const body = document.createElement("div");
+  body.className = "detail-body";
+  const p = document.createElement("p");
+  p.textContent = cell.d;
+  body.appendChild(p);
+  if(cell.w) body.appendChild(noteEl(cell.w, "warn", "Trap"));
+  if(cell.n) body.appendChild(noteEl(cell.n, "", VMARK[cell.v] ? VMARK[cell.v][1] : "Note"));
+  if(cell.x){
+    const pre = document.createElement("pre");
+    pre.className = "example";
+    pre.textContent = cell.x;
+    body.appendChild(pre);
+  }
+  wrapper.appendChild(body);
+  return shell;
+}
+
+/* header */
+const thead = document.getElementById("matrix-head");
+const hrow = document.createElement("tr");
+const corner = document.createElement("th");
+corner.className = "corner"; corner.scope = "col";
+corner.innerHTML = '<span class="op-name" style="color:var(--ink-mid)">Agent</span>';
+hrow.appendChild(corner);
+OPS.forEach(o => {
+  const th = document.createElement("th");
+  th.scope = "col";
+  const n = document.createElement("span");
+  n.className = "op-name"; n.textContent = o.name;
+  const d = document.createElement("span");
+  d.className = "op-def"; d.textContent = o.def;
+  th.append(n, d);
+  hrow.appendChild(th);
+});
+thead.appendChild(hrow);
+
+/* body */
+const tbody = document.getElementById("matrix-body");
+const buttons = [];
+
+AGENTS.forEach((agent, r) => {
+  const tr = document.createElement("tr");
+  tr.className = "agent-row";
+
+  const th = document.createElement("th");
+  th.scope = "row"; th.className = "agent-name";
+  th.innerHTML = `<span class="nm"></span><span class="ver"></span>`;
+  th.querySelector(".nm").textContent = agent.name;
+  th.querySelector(".ver").textContent = agent.ver;
+  tr.appendChild(th);
+
+  agent.cells.forEach((cell, c) => {
+    const td = document.createElement("td");
+    td.className = "cell-td";
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "cell";
+    btn.dataset.op = OPS[c].name;
+    btn.dataset.row = r;
+    btn.dataset.col = c;
+    btn.setAttribute("aria-expanded","false");
+    btn.setAttribute("aria-controls", `d-${agent.id}-${c}`);
+
+    btn.appendChild(tokenEl(cell, false));
+    if(cell.sub){
+      const s = document.createElement("span");
+      s.className = "sub"; s.textContent = cell.sub;
+      btn.appendChild(s);
+    }
+    btn.addEventListener("click", () => toggle(btn, agent, c));
+    buttons.push(btn);
+
+    td.appendChild(btn);
+    tr.appendChild(td);
+  });
+
+  tbody.appendChild(tr);
+
+  const drow = document.createElement("tr");
+  drow.className = "detail-row";
+  const dtd = document.createElement("td");
+  dtd.colSpan = OPS.length + 1;
+  agent.cells.forEach((cell, c) => dtd.appendChild(detailEl(agent, c, cell)));
+  drow.appendChild(dtd);
+  tbody.appendChild(drow);
+});
+
+/* footer lists */
+const vlist = document.getElementById("versions");
+AGENTS.forEach(a => {
+  const li = document.createElement("li");
+  li.innerHTML = `<span class="mono"></span>`;
+  li.prepend(a.name + " ");
+  li.querySelector(".mono").textContent = a.ver;
+  vlist.appendChild(li);
+});
+
+const sbox = document.getElementById("sources");
+SOURCES.forEach(s => {
+  const h = document.createElement("span");
+  h.className = "src-agent"; h.textContent = s.agent;
+  sbox.appendChild(h);
+  const ul = document.createElement("ul");
+  s.links.forEach(([text, href]) => {
+    const li = document.createElement("li");
+    const a = document.createElement("a");
+    a.href = href; a.textContent = text;
+    a.rel = "noreferrer";
+    li.appendChild(a);
+    ul.appendChild(li);
+  });
+  sbox.appendChild(ul);
+});
+
+/* ═══════════════════════════════════════════════════════════════
+   INTERACTION — one detail open at a time, arrow keys to move
+   ═══════════════════════════════════════════════════════════════ */
+
+function closeAll(refocus){
+  const open = document.querySelector('.cell[aria-expanded="true"]');
+  document.querySelectorAll(".detail-shell").forEach(d => d.setAttribute("hidden","until-found"));
+  buttons.forEach(b => b.setAttribute("aria-expanded","false"));
+  if(refocus && open) open.focus();
+}
+
+function toggle(btn, agent, col){
+  const panel = document.getElementById(`d-${agent.id}-${col}`);
+  const wasOpen = btn.getAttribute("aria-expanded") === "true";
+  closeAll(false);
+  if(!wasOpen){
+    panel.removeAttribute("hidden");
+    btn.setAttribute("aria-expanded","true");
+  }
+}
+
+/* find-in-page revealed a hidden panel: sync the button state */
+document.addEventListener("beforematch", e => {
+  const panel = e.target.closest(".detail-shell");
+  if(!panel) return;
+  const btn = document.querySelector(`.cell[aria-controls="${panel.id}"]`);
+  if(btn){ closeAll(false); btn.setAttribute("aria-expanded","true"); }
+}, true);
+
+const COLS = OPS.length, ROWS = AGENTS.length;
+document.addEventListener("keydown", e => {
+  if(e.key === "Escape"){ closeAll(true); return; }
+  const btn = document.activeElement;
+  if(!btn || !btn.classList.contains("cell")) return;
+  const r = +btn.dataset.row, c = +btn.dataset.col;
+  let nr = r, nc = c;
+  if(e.key === "ArrowRight") nc = (c + 1) % COLS;
+  else if(e.key === "ArrowLeft") nc = (c - 1 + COLS) % COLS;
+  else if(e.key === "ArrowDown") nr = (r + 1) % ROWS;
+  else if(e.key === "ArrowUp") nr = (r - 1 + ROWS) % ROWS;
+  else return;
+  e.preventDefault();
+  const next = buttons.find(b => +b.dataset.row === nr && +b.dataset.col === nc);
+  if(next) next.focus();
+});
+</script>
+</body>
+</html>
