@@ -284,6 +284,28 @@ h1{
   box-shadow:0 0 0 2px rgba(23,69,140,.16);
 }
 
+/* a tool the model calls itself — dashed, because you never type it */
+.auto{
+  display:inline-flex;
+  align-items:center;
+  gap:.42em;
+  font-family:var(--f-input);
+  font-size:.78rem;
+  color:var(--ink-mid);
+  background:transparent;
+  padding:.3em .55em;
+  border:1px dashed var(--rule);
+  border-radius:4px;
+  max-width:100%;
+  overflow-wrap:anywhere;
+}
+.auto::before{
+  content:"⟳";
+  flex:none;
+  font-size:.9em;
+  color:var(--spot);
+}
+
 .socket{
   display:inline-flex;
   align-items:center;
@@ -298,6 +320,29 @@ h1{
   font-family:var(--f-input);
   font-size:.9rem;
 }
+
+/* second-table intro */
+.second{
+  margin:clamp(2.75rem,6vw,4.5rem) 0 clamp(1.25rem,3vw,2rem);
+  border-top:2px solid var(--ink);
+  padding-top:1rem;
+}
+.second-h{
+  font-family:var(--f-label);
+  font-weight:500;
+  text-transform:uppercase;
+  letter-spacing:.05em;
+  font-size:clamp(1.35rem,3.6vw,2.1rem);
+  line-height:1.05;
+  margin:0;
+}
+.second-deck{
+  max-width:58ch;
+  margin:.9rem 0 0;
+  font-size:1rem;
+  color:var(--ink-mid);
+}
+.second-deck strong{ color:var(--ink); font-weight:600; }
 
 /* verification marks */
 .vm{
@@ -753,6 +798,10 @@ footer{
     <span class="txt"><b>A mode</b>Set it once. It stays set.</span>
   </div>
   <div class="legend-item">
+    <span class="auto" aria-hidden="true">tool</span>
+    <span class="txt"><b>The model's own move</b>It happens without you typing anything.</span>
+  </div>
+  <div class="legend-item">
     <span class="socket" aria-hidden="true">—</span>
     <span class="txt"><b>No native support</b>The workaround is named in the cell.</span>
   </div>
@@ -772,6 +821,24 @@ footer{
   </caption>
   <thead id="matrix-head"></thead>
   <tbody id="matrix-body"></tbody>
+</table>
+
+<section class="second" aria-labelledby="fleet-h">
+  <h2 class="second-h" id="fleet-h">When it hands the work to someone else</h2>
+  <p class="second-deck">
+    All five spawn subagents, and all five spawn them the same way: <strong>the model
+    decides</strong>. None of them gives you a command to start one. What separates them is
+    what happens next — whether you can watch a child work, or only read what it
+    chose to tell you when it was done.
+  </p>
+</section>
+
+<table class="matrix">
+  <caption class="label" style="text-align:left;padding-bottom:.75rem;color:var(--ink-mid)">
+    Select any cell for the full instruction
+  </caption>
+  <thead id="fleet-head"></thead>
+  <tbody id="fleet-body"></tbody>
 </table>
 
 <footer>
@@ -949,7 +1016,8 @@ const SOURCES = [
     ["Commands reference","https://code.claude.com/docs/en/commands"],
     ["Goals","https://code.claude.com/docs/en/goal"],
     ["Scheduled tasks and /loop","https://code.claude.com/docs/en/scheduled-tasks"],
-    ["Keyboard shortcuts","https://code.claude.com/docs/en/keybindings"] ] },
+    ["Keyboard shortcuts","https://code.claude.com/docs/en/keybindings"],
+    ["Subagents","https://code.claude.com/docs/en/sub-agents"] ] },
   { agent:"Codex", links:[
     ["Developer commands and interactive shortcuts","https://learn.chatgpt.com/docs/developer-commands?surface=cli"] ] },
   { agent:"Hermes", links:[
@@ -966,7 +1034,124 @@ const SOURCES = [
     ["Steering","https://docs.openclaw.ai/tools/steer"],
     ["Goals in newer releases","https://docs.openclaw.ai/tools/goal"],
     ["Cron and scheduled tasks","https://docs.openclaw.ai/cron"],
-    ["Compaction","https://docs.openclaw.ai/concepts/compaction"] ] }
+    ["Compaction","https://docs.openclaw.ai/concepts/compaction"],
+    ["Sub-agents","https://docs.openclaw.ai/tools/subagents"] ] }
+];
+
+/* ═══════════════════════════════════════════════════════════════
+   TABLE TWO — subagents. Same five tools, same cell grammar.
+   The through-line: every one of them spawns on the model's
+   judgement, and they diverge on whether you can watch it happen.
+   ═══════════════════════════════════════════════════════════════ */
+
+const FLEET_OPS = [
+  { name:"Spawn",       def:"What starts a subagent, and whether you get a say." },
+  { name:"Concurrency", def:"The cap on how many run at once, and where it is set." },
+  { name:"Roster",      def:"See which are running, idle, or finished." },
+  { name:"Inspect",     def:"Watch or read what a subagent actually did." },
+  { name:"Stop",        def:"Halt one, or all of them." },
+  { name:"Define",      def:"Give a subagent its model, tools, and identity." }
+];
+
+const FLEET = [
+  {
+    name:"Claude Code", ver:"2.1.218", id:"fclaude",
+    cells:[
+      { t:"auto", g:"Task tool", sub:"Claude decides", v:"local",
+        d:"There is no spawn command to type. Claude calls the Task tool on its own when the work splits cleanly, so your influence is the prompt: ask for a subagent, or name a type and it will be matched by its description. Each one gets a fresh context window and returns a report, which is why they help on long sessions." },
+      { t:"mode", g:"CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS", sub:"an environment variable", v:"local",
+        d:"Concurrency is an env var, not a setting in the app. CLAUDE_CODE_MAX_SUBAGENTS_PER_SESSION caps the session total and CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH caps nesting.",
+        n:"Installed 2.1.218 refuses the overflow in its own words: “You can run N subagents at once. Do not retry. If the user wants more concurrent subagents, ask them to increase CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS.”" },
+      { t:"cmd", g:"/tasks", sub:"alias /bashes", v:"local",
+        d:"Described in the build as “View and manage everything running in the background”. It is the one surface for subagents and background shells alike, so the roster, the output, and the kill switch are all the same command.",
+        n:"Command name and description read from the installed 2.1.218 registry." },
+      { t:"cmd", g:"/tasks", sub:"only the report comes back", v:"local",
+        d:"You can open a running task from /tasks, but the subagent's context is genuinely separate: the parent conversation receives the final report, not the intermediate reasoning or tool calls. If you want the detail preserved, say so in the spawning prompt, because nothing else carries it back." },
+      { t:"cmd", g:"/tasks", sub:"same surface again", v:"local",
+        d:"Stopping happens from the same /tasks view that lists them." },
+      { t:"mode", g:".claude/agents/*.md", sub:"frontmatter", v:"doc",
+        d:"One markdown file per agent type. Frontmatter sets the model, the allowed tools, and whether the agent runs in its own git worktree; the description is what Claude matches against when choosing.",
+        w:"/agents is marked removed in 2.1.218. Its registry description now just points you at the directory." }
+    ]
+  },
+  {
+    name:"Codex", ver:"0.145.0", id:"fcodex",
+    cells:[
+      { t:"auto", g:"sub-agent", sub:"Codex decides", v:"local",
+        d:"Model-invoked, with no user-facing spawn command. The tool description carried in the installed binary reads “Spawn a sub-agent for a well-scoped task.”" },
+      { t:"mode", g:"max_concurrent_subagents", sub:"config.toml · default 3", v:"local",
+        d:"Set in config.toml. The default shipped in this build is 3. job_max_runtime_seconds bounds how long one may run." },
+      { t:"none", sub:"hooks, not a roster",
+        d:"No roster command in this build. Lifecycle is observable through the SubagentStart and SubagentStop hooks, so watching the fleet means writing a hook that logs them rather than opening a panel." },
+      { t:"none", sub:"hooks, not a viewer",
+        d:"Same answer as the roster: SubagentStop carries the child's result, and the guidance bundled in the build tells the parent to review the subagent's output, reasoning, and emitted artifacts. There is no built-in transcript viewer.",
+        w:"The same bundled guidance warns to clean up subagents' artifacts to avoid contaminating later work." },
+      { t:"none", sub:"no separate control",
+        d:"Nothing stops one subagent on its own. Esc interrupts the turn that owns them." },
+      { t:"mode", g:"default_subagent_model", sub:"+ reasoning effort", v:"local",
+        d:"default_subagent_model and default_subagent_reasoning_effort decide what sub-agents run as, so you can keep the parent expensive and the children cheap." }
+    ]
+  },
+  {
+    name:"Hermes", ver:"0.19.0", id:"fhermes",
+    cells:[
+      { t:"auto", g:"delegate_task", sub:"single or batch", v:"local",
+        d:"Model-invoked, with a batch mode that dispatches several children in parallel. Each child gets a fresh conversation with none of the parent's history, its own task_id and terminal session, and the parent's toolsets minus a blocked set. The parent's context only ever sees the call and the summary.",
+        n:"Read from tools/delegate_tool.py in the installed 0.19.0 tree. delegate_task, clarify, and memory are stripped from children, so they cannot recurse, question the user, or write shared memory." },
+      { t:"mode", g:"delegation.max_concurrent_children", sub:"or env · default 3", v:"local",
+        d:"Config first, then the DELEGATION_MAX_CONCURRENT_CHILDREN environment variable, then a default of 3. There is no hard ceiling in the code, though the build logs a warning past 10 on the grounds that every child spends its own tokens." },
+      { t:"cmd", g:"/agents", sub:"also /tasks · /proc", v:"local",
+        d:"/agents is the delegation roster. /tasks and /proc cover background work and the process registry." },
+      { t:"cmd", g:"tail -f", sub:"a live log per child", v:"local",
+        d:"The most watchable of the five. Every dispatch pre-creates one append-only, human-readable log per child, written at dispatch time precisely so tail -f attaches immediately rather than waiting for output. Each line is one child event: assistant text, thinking, tool calls, tool results, lifecycle markers. The paths are returned from delegate_task so the parent, or you, can watch a child work instead of waiting blind for the consolidated summary.",
+        n:"Logs live under <hermes_home>/cache/delegation/live/<delegation_id>/task-<n>.log. That directory is mounted read-only into Docker, Modal, and SSH backends, so the logs stay readable from any of them.",
+        x:"tail -f ~/.hermes/cache/delegation/live/<delegation_id>/task-1.log" },
+      { t:"cmd", g:"/stop", sub:"background work", v:"doc",
+        d:"In CLI and TUI, /stop targets background processes rather than the foreground run, which is exactly the delegated children. Ctrl+C cancels the foreground turn instead." },
+      { t:"none", sub:"inherited, not declared",
+        d:"No per-agent definition files. A child inherits the parent's toolsets with the blocked set removed, and its system prompt is built from the delegated goal plus the context you passed." }
+    ]
+  },
+  {
+    name:"OpenCode", ver:"1.18.5", id:"fopencode",
+    cells:[
+      { t:"auto", g:"Task tool", sub:"subagent_type", v:"local",
+        d:"Model-invoked through the Task tool with a subagent_type naming which agent to run.",
+        w:"A newly created subagent does not automatically see your current context. Whatever it needs has to be in the prompt." },
+      { t:"none", sub:"not exposed",
+        d:"No documented user-facing cap was found in the installed build. Agents are defined and selected, but the number running at once is not a setting the TUI surfaces.",
+        n:"Recorded as not found rather than absent. The other five cells in this row were confirmed positively; this one is the gap." },
+      { t:"key", g:"→ / ←", sub:"cycle child sessions", v:"local",
+        d:"Subagent work opens as child sessions hanging off the parent, so the roster is navigational rather than a list: right and left cycle through the children, and quick-switch slots hold the ones you pin." },
+      { t:"key", g:"↑", sub:"and back down again", v:"local",
+        d:"Up goes to the parent session, and cycling back down enters a child to read its work in full. Unlike the tools that hand back only a summary, the child transcript is a session you can open and scroll.",
+        n:"Bindings read from the installed 1.18.5 keymap: session_child_cycle, session_child_cycle_reverse, session_child_first, and session_parent, described there as “Go to previous child session” and “Go to parent session”." },
+      { t:"key", g:"Esc", sub:"one press", v:"doc",
+        d:"Esc interrupts the active session. Enter the child first if the child is what you mean to stop." },
+      { t:"cmd", g:"opencode agent create", sub:"· agent list", v:"doc",
+        d:"opencode agent create scaffolds one and opencode agent list shows them. Each carries a mode of primary, subagent, or all, which decides whether it can be chosen as a main agent, delegated to, or both." }
+    ]
+  },
+  {
+    name:"OpenClaw", ver:"2026.7.1-2", id:"fopenclaw",
+    cells:[
+      { t:"auto", g:"sessions_spawn", sub:"non-blocking", v:"doc",
+        d:"Model-invoked and non-blocking: it returns a run id immediately and the child announces its result back to the requester when it finishes. An agent that needs the result calls sessions_yield, which ends the current turn so the completion arrives as the next model-visible message. Each child runs in its own session and is tracked as a background task.",
+        n:"Completion is push-based by design. Children do not get session or message tools by default, so a child returns plain text to its parent and never speaks to the user directly." },
+      { t:"mode", g:"agents.defaults.subagents.maxConcurrent", sub:"default 8", v:"doc",
+        d:"The richest set of limits of the five. maxConcurrent is the global lane cap at 8. maxChildrenPerAgent caps active children per session at 5, adjustable from 1 to 20. maxSpawnDepth allows orchestrator patterns, defaulting to 1 and going to 5, and a depth-2 worker is always denied the ability to spawn further. runTimeoutSeconds bounds each run, defaulting to 900." },
+      { t:"cmd", g:"/subagents list", sub:"also /agents · /focus", v:"doc",
+        d:"/subagents inspects runs for the current session. /agents and /focus <label> work on channels with persistent thread bindings, letting you bind the conversation to one child and back out again with /unfocus." },
+      { t:"cmd", g:"/subagents log", sub:"· info · transcript path", v:"doc",
+        d:"/subagents log <id|#> [limit] [tools] prints recent turns for a run, including tool calls only if you add the tools token. /subagents info <id|#> gives status, timestamps, session id, and the transcript path on disk for the raw full record.",
+        w:"Do not poll it. Completion is push-based, and the bundled documentation says explicitly not to loop on /subagents list or sessions_list waiting for a child to finish; check on demand only when debugging." },
+      { t:"cmd", g:"/stop", sub:"cascades to children", v:"doc",
+        d:"/stop in the main chat stops all depth-1 agents and cascades to their depth-2 children. Stopping an orchestrator stops the workers underneath it." },
+      { t:"mode", g:"agents.defaults.subagents.model", sub:"per-agent overrides", v:"doc",
+        d:"Set a cheaper model for children while the main agent stays on a better one, globally or per agent in the agents list. delegationMode nudges an agent toward delegating rather than doing the work itself.",
+        x:"agents.defaults.subagents = {\n  delegationMode: \"prefer\",\n  maxConcurrent: 4,\n}" }
+    ]
+  }
 ];
 
 /* ═══════════════════════════════════════════════════════════════
@@ -1013,7 +1198,7 @@ function noteEl(text, kind, heading){
   return d;
 }
 
-function detailEl(agent, opIndex, cell){
+function detailEl(agent, opIndex, cell, ops){
   const shell = document.createElement("div");
   shell.className = "detail-shell";
   shell.id = `d-${agent.id}-${opIndex}`;
@@ -1030,7 +1215,7 @@ function detailEl(agent, opIndex, cell){
   const sep = document.createElement("span");
   sep.className = "sep"; sep.textContent = "/";
   const op = document.createElement("span");
-  op.className = "op"; op.textContent = OPS[opIndex].name;
+  op.className = "op"; op.textContent = ops[opIndex].name;
   const close = document.createElement("button");
   close.className = "detail-close"; close.type = "button";
   close.textContent = "Close";
@@ -1065,76 +1250,84 @@ function detailEl(agent, opIndex, cell){
   return shell;
 }
 
-/* header */
-const thead = document.getElementById("matrix-head");
-const hrow = document.createElement("tr");
-const corner = document.createElement("th");
-corner.className = "corner"; corner.scope = "col";
-corner.innerHTML = '<span class="op-name" style="color:var(--ink-mid)">Agent</span>';
-hrow.appendChild(corner);
-OPS.forEach(o => {
-  const th = document.createElement("th");
-  th.scope = "col";
-  const n = document.createElement("span");
-  n.className = "op-name"; n.textContent = o.name;
-  const d = document.createElement("span");
-  d.className = "op-def"; d.textContent = o.def;
-  th.append(n, d);
-  hrow.appendChild(th);
-});
-thead.appendChild(hrow);
-
-/* body */
-const tbody = document.getElementById("matrix-body");
 const buttons = [];
 
-AGENTS.forEach((agent, r) => {
-  const tr = document.createElement("tr");
-  tr.className = "agent-row";
-
-  const th = document.createElement("th");
-  th.scope = "row"; th.className = "agent-name";
-  th.innerHTML = `<span class="nm"></span><span class="ver"></span>`;
-  th.querySelector(".nm").textContent = agent.name;
-  th.querySelector(".ver").textContent = agent.ver;
-  tr.appendChild(th);
-
-  agent.cells.forEach((cell, c) => {
-    const td = document.createElement("td");
-    td.className = "cell-td";
-
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "cell";
-    btn.dataset.op = OPS[c].name;
-    btn.dataset.row = r;
-    btn.dataset.col = c;
-    btn.setAttribute("aria-expanded","false");
-    btn.setAttribute("aria-controls", `d-${agent.id}-${c}`);
-
-    btn.appendChild(tokenEl(cell, false));
-    if(cell.sub){
-      const s = document.createElement("span");
-      s.className = "sub"; s.textContent = cell.sub;
-      btn.appendChild(s);
-    }
-    btn.addEventListener("click", () => toggle(btn, agent, c));
-    buttons.push(btn);
-
-    td.appendChild(btn);
-    tr.appendChild(td);
+/** Build one agent-by-operation matrix. Both tables share this. */
+function renderMatrix(ops, agents, headId, bodyId){
+  const thead = document.getElementById(headId);
+  const hrow = document.createElement("tr");
+  const corner = document.createElement("th");
+  corner.className = "corner"; corner.scope = "col";
+  corner.innerHTML = '<span class="op-name" style="color:var(--ink-mid)">Agent</span>';
+  hrow.appendChild(corner);
+  ops.forEach(o => {
+    const th = document.createElement("th");
+    th.scope = "col";
+    const n = document.createElement("span");
+    n.className = "op-name"; n.textContent = o.name;
+    const d = document.createElement("span");
+    d.className = "op-def"; d.textContent = o.def;
+    th.append(n, d);
+    hrow.appendChild(th);
   });
+  thead.appendChild(hrow);
 
-  tbody.appendChild(tr);
+  const tbody = document.getElementById(bodyId);
 
-  const drow = document.createElement("tr");
-  drow.className = "detail-row";
-  const dtd = document.createElement("td");
-  dtd.colSpan = OPS.length + 1;
-  agent.cells.forEach((cell, c) => dtd.appendChild(detailEl(agent, c, cell)));
-  drow.appendChild(dtd);
-  tbody.appendChild(drow);
-});
+  agents.forEach((agent, r) => {
+    const tr = document.createElement("tr");
+    tr.className = "agent-row";
+
+    const th = document.createElement("th");
+    th.scope = "row"; th.className = "agent-name";
+    th.innerHTML = `<span class="nm"></span><span class="ver"></span>`;
+    th.querySelector(".nm").textContent = agent.name;
+    th.querySelector(".ver").textContent = agent.ver;
+    tr.appendChild(th);
+
+    agent.cells.forEach((cell, c) => {
+      const td = document.createElement("td");
+      td.className = "cell-td";
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "cell";
+      btn.dataset.op = ops[c].name;
+      btn.dataset.row = r;
+      btn.dataset.col = c;
+      btn.dataset.grid = bodyId;
+      btn.dataset.rows = agents.length;
+      btn.dataset.cols = ops.length;
+      btn.setAttribute("aria-expanded","false");
+      btn.setAttribute("aria-controls", `d-${agent.id}-${c}`);
+
+      btn.appendChild(tokenEl(cell, false));
+      if(cell.sub){
+        const s = document.createElement("span");
+        s.className = "sub"; s.textContent = cell.sub;
+        btn.appendChild(s);
+      }
+      btn.addEventListener("click", () => toggle(btn, agent, c));
+      buttons.push(btn);
+
+      td.appendChild(btn);
+      tr.appendChild(td);
+    });
+
+    tbody.appendChild(tr);
+
+    const drow = document.createElement("tr");
+    drow.className = "detail-row";
+    const dtd = document.createElement("td");
+    dtd.colSpan = ops.length + 1;
+    agent.cells.forEach((cell, c) => dtd.appendChild(detailEl(agent, c, cell, ops)));
+    drow.appendChild(dtd);
+    tbody.appendChild(drow);
+  });
+}
+
+renderMatrix(OPS, AGENTS, "matrix-head", "matrix-body");
+renderMatrix(FLEET_OPS, FLEET, "fleet-head", "fleet-body");
 
 /* footer lists */
 const vlist = document.getElementById("versions");
@@ -1192,11 +1385,13 @@ document.addEventListener("beforematch", e => {
   if(btn){ closeAll(false); btn.setAttribute("aria-expanded","true"); }
 }, true);
 
-const COLS = OPS.length, ROWS = AGENTS.length;
+/* Arrow keys wrap within whichever table holds the focused cell. */
 document.addEventListener("keydown", e => {
   if(e.key === "Escape"){ closeAll(true); return; }
   const btn = document.activeElement;
   if(!btn || !btn.classList.contains("cell")) return;
+  const grid = btn.dataset.grid;
+  const COLS = +btn.dataset.cols, ROWS = +btn.dataset.rows;
   const r = +btn.dataset.row, c = +btn.dataset.col;
   let nr = r, nc = c;
   if(e.key === "ArrowRight") nc = (c + 1) % COLS;
@@ -1205,7 +1400,8 @@ document.addEventListener("keydown", e => {
   else if(e.key === "ArrowUp") nr = (r - 1 + ROWS) % ROWS;
   else return;
   e.preventDefault();
-  const next = buttons.find(b => +b.dataset.row === nr && +b.dataset.col === nc);
+  const next = buttons.find(b =>
+    b.dataset.grid === grid && +b.dataset.row === nr && +b.dataset.col === nc);
   if(next) next.focus();
 });
 </script>
