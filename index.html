@@ -4,6 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Agent control — reference card</title>
+<meta name="description" content="A verified reference for queuing, steering, interrupting, setting goals, looping, and compacting across five command-line AI agents.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#D9DCD4">
+<link rel="canonical" href="https://mauv.is/agent/">
+
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="mauv.is">
+<meta property="og:url" content="https://mauv.is/agent/">
+<meta property="og:title" content="Agent Control — What Enter Actually Does">
+<meta property="og:description" content="One habit, five outcomes. Learn how to queue, steer, interrupt, persist, and compact across Claude Code, Codex, Hermes, OpenCode, and OpenClaw.">
+<meta property="og:image" content="https://mauv.is/agent/agent-control-og.png">
+<meta property="og:image:secure_url" content="https://mauv.is/agent/agent-control-og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Agent Control reference card showing one Enter key branching into five different terminal outcomes.">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Agent Control — What Enter Actually Does">
+<meta name="twitter:description" content="One habit, five outcomes. A verified control reference for five command-line AI agents.">
+<meta name="twitter:image" content="https://mauv.is/agent/agent-control-og.png">
+<meta name="twitter:image:alt" content="Agent Control reference card showing one Enter key branching into five different terminal outcomes.">
 <style>
 /* ─────────────────────────────────────────────────────────────
    Agent control reference card
@@ -705,12 +728,14 @@ footer{
     <div class="branch is-steer"><span class="who">Codex</span><span class="what">steers the run</span></div>
     <div class="branch is-stop"><span class="who">Hermes</span><span class="what">interrupts the run</span></div>
     <div class="branch is-steer"><span class="who">OpenCode</span><span class="what">steers the run</span></div>
-    <div class="branch is-wait"><span class="who">OpenClaw</span><span class="what">waits for later</span></div>
+    <div class="branch is-steer"><span class="who">OpenClaw</span><span class="what">steers the run</span></div>
   </div>
 
   <p class="thesis-foot">
-    One habit, five outcomes. Hermes aborts what it was doing; OpenClaw holds your
-    message until the turn ends. That is the reason this card exists.
+    Four of the five now steer. OpenClaw used to hold your message until the turn
+    ended, and changed its shipped default to steering in the releases since; Hermes
+    is the one that still aborts what it was doing. One habit, and the odd one out
+    is the destructive one. That is the reason this card exists.
   </p>
 </section>
 
@@ -810,11 +835,12 @@ const AGENTS = [
         d:"One Esc cancels the running tool or turn immediately, and the conversation keeps everything already finished, so you type the replacement yourself. Esc Esc is the separate gesture: it rewinds to an earlier point and prefills that message back into the composer for editing, optionally restoring the files Claude edited along with it.",
         w:"One Esc does not hand your text back. Only the double press prefills the composer.",
         n:"Installed 2.1.218 ships the tips “Double-tap esc to rewind the conversation to a previous point in time” and “Double-tap esc to rewind the code and/or conversation”, and carries internal state for “the rewind target and composer prefill for edit”. Rewinding does not undo files you edited manually or through Bash." },
-      { t:"key", g:"Enter", sub:"stacks, but does not defer", v:"local",
-        d:"Enter while Claude is working adds the message to a prompt queue, and you can keep typing and pressing Enter to stack several. Press Up to edit queued messages. The queue then drains into the run already in progress, at the next safe boundary, rather than waiting for the turn to end. So ordinary messages queue but do not defer, which makes this column and the next the same gesture. The exception is a slash command submitted mid-response: it runs as its own later turn.",
-        w:"Ctrl+S stashes the draft. It does not queue or submit it.",
-        n:"Installed 2.1.218 ships the hints “Hit Enter to queue up additional messages while Claude is working” and “Press up to edit queued messages”, and its internal command queue holds slash commands and ordinary prompts together. Public docs describe only the steering half." },
-      { t:"key", g:"Enter", sub:"the same Enter", v:"doc",
+      { t:"none", sub:"prompt the plan, or /steer and say do it after", v:"local",
+        d:"No native way to hold several messages and have them run as separate turns, each starting only once the previous one finishes. Enter while Claude is working does stack messages, and Up edits them, but the whole pending set is handed over in a single batch rather than one entry per turn, so five queued messages become one turn carrying five messages. Two workarounds. Before the run, put every step in one prompt as an ordered list and say each must be finished before the next begins. Mid-run, steer and say to do it after: open by withholding action, name the work as later, and ask for it on the todo list, because the todo list rather than the prompt queue is what carries items across the turn boundary. Where Hermes and OpenClaw spell that gesture /steer, Claude Code spells it as an ordinary Enter, since 2.1.218 registers no /steer command of its own.",
+        w:"Ctrl+S stashes the draft. It does not queue or submit it. There is also no /queue here; that one belongs to other rows of this card.",
+        n:"Installed 2.1.218 ships the hints “Hit Enter to queue up additional messages while Claude is working” and “Press up to edit queued messages”, and its internal command queue holds slash commands and ordinary prompts together. The drain path passes the entire pending array into one call, which is why the batch, not the per-turn split, is the verified part.",
+        x:"Do these strictly in order, finishing each\nbefore starting the next:\n1. …\n2. …\n\n— or, once the run is already going —\n\nDon't act on this yet. When the current task is\nfully done and verified, then do these in order.\nAdd them to your todo list now so they persist:\n1. …\n2. …" },
+      { t:"key", g:"Enter", sub:"read at the next tool boundary", v:"doc",
         d:"Type the correction and press Enter. Claude reads it as soon as the current tool action completes and adjusts before deciding its next step." },
       { t:"cmd", g:"/goal", sub:"clear · stop · off · reset", v:"doc",
         d:"/goal <completion condition> starts or replaces the goal. Bare /goal shows status. /goal clear stops it, and stop, off, reset, none, and cancel are clear aliases in the tested version. A goal starts another turn as soon as the prior turn finishes, and stops when its evaluator confirms the condition.",
@@ -877,8 +903,9 @@ const AGENTS = [
       { t:"key", g:"Esc", sub:"one press", v:"doc",
         d:"Press Esc once to interrupt the active session, then submit your replacement instructions.",
         w:"One press, not two. The “Esc twice” description in an earlier draft of this reference was incorrect." },
-      { t:"none", sub:"API and SDK only",
-        d:"The normal TUI does not expose a distinct gesture for submitting a new prompt as a deferred queue entry. The API and SDK support delivery: \"queue\" instead of the default steer. Ctrl+X, Q manages prompts that are already pending." },
+      { t:"none", sub:"must use opencode --mini", v:"local",
+        d:"The normal TUI does not expose a distinct gesture for submitting a new prompt as a deferred queue entry, so reach for the minimal interface with opencode --mini. Underneath, 1.18.5 carries a Follow-up behavior setting whose description reads “Choose whether follow-up prompts steer immediately or wait in a queue”, with queue and steer as the two options and steer as the shipped default. Once follow-ups queue, a dock collects them with Send now and Edit controls. The API and SDK expose the same choice as delivery: \"queue\". Ctrl+X, Q manages prompts that are already pending.",
+        n:"--mini is a real flag in installed 1.18.5, documented as “start the minimal interactive interface”. The follow-up queue setting and its dock were read out of the same binary, but nothing there tied the queue to --mini specifically, so treat the flag as the reported route rather than a verified requirement." },
       { t:"key", g:"Enter", v:"doc",
         d:"Press Enter during an active run. The inspected v1.18.5 core defaults prompt delivery to steer." },
       { t:"none", sub:"not available",
@@ -890,21 +917,24 @@ const AGENTS = [
     ]
   },
   {
-    name:"OpenClaw", ver:"2026.3.13", id:"openclaw",
+    name:"OpenClaw", ver:"2026.7.1-2", id:"openclaw",
     cells:[
       { t:"mode", g:"/queue interrupt", sub:"then /queue reset", v:"doc",
-        d:"Set /queue interrupt, then send the replacement: the active run is aborted and the newest message runs. Run /queue reset afterward if interruption should not remain the default. Alternatively, send /stop, then the replacement." },
-      { t:"mode", g:"/queue followup", sub:"installed default was collect", v:"doc",
-        d:"/queue followup makes each new message a separate later turn. /queue collect coalesces waiting messages into one follow-up, and was the installed version's default. /queue reset restores the configured default.",
-        n:"Current online documentation describes newer behavior in which queue mode defaults to steer. Installed 2026.3.13 defaulted to collect." },
-      { t:"mode", g:"/queue steer", sub:"then send normally", v:"doc",
-        d:"Set /queue steer, then send your guidance as an ordinary message.",
-        w:"In installed 2026.3.13, /steer <id> <message> targeted a subagent. The newer top-level /steer <message> syntax was not present." },
-      { t:"none", sub:"newer builds only", v:"ver",
-        d:"Not available in installed 2026.3.13. Newer OpenClaw releases document /goal <objective> or /goal start <objective>, plus status, edit, pause, resume, complete, block, and clear.",
-        n:"This is version drift. The installed build's help, bundled documentation, and command registry showed no /goal." },
+        d:"Set /queue interrupt, then send the replacement: the active run for that session is aborted and the newest message runs. /queue reset, or its synonym /queue default, clears the session override afterward. Alternatively send /stop, which aborts the current run on its own." },
+      { t:"mode", g:"/queue followup", sub:"the default is now steer", v:"doc",
+        d:"/queue followup stops steering and enqueues each message as its own later agent turn once the current run ends. /queue collect also stops steering but coalesces the waiting messages into a single follow-up turn after the quiet window, draining them individually only when they target different channels or threads. /queue reset or /queue default clears the session override.",
+        n:"Version drift, now resolved in the other direction. Installed 2026.3.13 defaulted to collect. 2026.7.1-2 documents mode: “steer” as the shipped default, alongside debounceMs 500, cap 20, and drop: “summarize”." },
+      { t:"cmd", g:"/steer", sub:"or /tell · now a real command", v:"doc",
+        d:"/steer <message> injects guidance into the active run for the current session, and /tell is its alias. Steering is also the shipped default for ordinary messages, so plain text sent mid-run steers unless the mode was changed. Pending steering messages are delivered after the current assistant turn finishes executing its tool calls, before the next model call.",
+        n:"Version drift, now resolved. In 2026.3.13 the only /steer was /steer <id> <message> aimed at a subagent, and no top-level form existed. 2026.7.1-2 documents top-level /steer <message> against the current session's active run.",
+        x:"/steer prefer the smaller patch and keep the tests focused" },
+      { t:"cmd", g:"/goal", sub:"start · pause · resume · complete", v:"doc",
+        d:"/goal start <objective> creates one, and the start keyword is optional because any text after /goal that is not a known action word is treated as a new objective. Bare /goal shows status. edit, pause, resume, complete, block, and clear manage it. A goal is durable session state: it moves with the session key, survives process restarts, and appears in the TUI footer.",
+        n:"Version drift, now resolved. This card previously recorded /goal as absent, which was correct for 2026.3.13. 2026.7.1-2 ships it.",
+        x:"/goal start get CI green for PR 87469 and push the fix" },
       { t:"none", sub:"use gateway cron",
         d:"No native /loop. Use Gateway cron from the shell.",
+        n:"Checked against 2026.7.1-2: slash-commands.md still lists no /loop, and cron add still accepts --name, --every, --session <main|isolated>, --message, and --announce.",
         x:'openclaw cron add \\\n  --name "Deploy check" \\\n  --every 5m \\\n  --session isolated \\\n  --message "Check whether the deployment finished" \\\n  --announce' },
       { t:"cmd", g:"/compact", sub:"takes instructions", v:"doc",
         d:"/compact accepts optional instructions describing what to preserve.",
