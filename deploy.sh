@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+#
+# Deploy the agent control reference card to https://mauv.is/agent/
+#
+# Upload the public assets to an SSH-accessible web server.
+# Overrides:  DEPLOY_HOST, DEPLOY_DIR, DEPLOY_URL
+# Flags:      --dry-run   show what would transfer, change nothing
+#
+set -euo pipefail
+
+HOST="${DEPLOY_HOST:?Set DEPLOY_HOST to your SSH deployment host}"
+REMOTE_DIR="${DEPLOY_DIR:?Set DEPLOY_DIR to the destination directory}"
+URL="${DEPLOY_URL:-https://mauv.is/agent/}"
+FILES=(index.html agent-control-og.png)
+
+DRY_RUN=0
+[[ "${1:-}" == "--dry-run" ]] && DRY_RUN=1
+
+cd "$(dirname "$0")"
+
+say() { printf '\033[1m→ %s\033[0m\n' "$*"; }
+die() { printf '\033[31mfatal: %s\033[0m\n' "$*" >&2; exit 1; }
+
+# ── preflight ────────────────────────────────────────────────────────────
+for f in "${FILES[@]}"; do
+  [[ -f "$f" ]] || die "missing local file: $f"
+done
+
+if git rev-parse --git-dir >/dev/null 2>&1; then
+  if ! git diff --quiet -- "${FILES[@]}"; then
+    printf '\033[33mwarning: deploying uncommitted changes\033[0m\n'
+  fi
+fi
+
+ssh -o BatchMode=yes -o ConnectTimeout=15 "$HOST" true \
+  || die "cannot reach $HOST over ssh"
+
+ssh -o BatchMode=yes "$HOST" "[ -d '$REMOTE_DIR' ]" \
+  || die "remote dir does not exist: $REMOTE_DIR"
+
+if (( DRY_RUN )); then
+  say "dry run — nothing will change"
+  rsync -avzn --checksum "${FILES[@]}" "$HOST:$REMOTE_DIR/"
+  exit 0
+fi
+
+# ── backup, matching the .before-* convention already in the docroot ─────
+STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
+say "backing up remote index.html → index.html.before-deploy-$STAMP"
+ssh -o BatchMode=yes "$HOST" \
+  "cd '$REMOTE_DIR' && { [ -f index.html ] && cp -p index.html 'index.html.before-deploy-$STAMP'; } || true"
+
+# ── upload ───────────────────────────────────────────────────────────────
+say "uploading to $HOST:$REMOTE_DIR"
+rsync -avz --checksum "${FILES[@]}" "$HOST:$REMOTE_DIR/"
+
+# ── verify the origin actually holds what we just sent ───────────────────
+say "verifying origin checksums"
+for f in "${FILES[@]}"; do
+  local_sum=$(shasum -a 256 "$f" | awk '{print $1}')
+  remote_sum=$(ssh -o BatchMode=yes "$HOST" "sha256sum '$REMOTE_DIR/$f' 2>/dev/null | awk '{print \$1}'")
+  if [[ "$local_sum" == "$remote_sum" ]]; then
+    printf '   \033[32m✓\033[0m %s\n' "$f"
+  else
+    die "checksum mismatch on $f (local $local_sum, remote ${remote_sum:-none})"
+  fi
+done
+
+# ── public URL is behind Cloudflare, which rewrites the body, so compare
+#    content markers (the per-agent version pins) rather than a checksum ──
+say "checking $URL"
+markers() { grep -oE 'ver:"[^"]+"' | sort -u | tr '\n' ' '; }
+want=$(markers < index.html)
+if live=$(curl -sS --max-time 20 "$URL?cb=$RANDOM" 2>/dev/null); then
+  got=$(printf '%s' "$live" | markers)
+  if [[ -n "$want" && "$want" == "$got" ]]; then
+    printf '   \033[32m✓\033[0m live page serving: %s\n' "$want"
+  else
+    printf '   \033[33m•\033[0m live markers differ — Cloudflare edge cache is likely still warm.\n'
+    printf '     origin verified above. want: %s\n     got:  %s\n' "$want" "${got:-none}"
+  fi
+else
+  printf '   \033[33m•\033[0m could not fetch %s\n' "$URL"
+fi
+
+say "done"
