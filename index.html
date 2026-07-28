@@ -283,6 +283,13 @@ h1{
   background:var(--spot);
   box-shadow:0 0 0 2px rgba(23,69,140,.16);
 }
+/* Above the stacked breakpoint the matrix is a real table with narrow
+   columns, so a long mode token wraps — and a pill radius on a two- or
+   three-line box reads as a blob. Square it off. The stacked layout below
+   900px gives each token a full-width row, so the pill stays there. */
+@media (min-width:901px){
+  .mode{ border-radius:7px; }
+}
 
 /* a tool the model calls itself — dashed, because you never type it */
 .auto{
