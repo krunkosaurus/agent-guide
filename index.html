@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Agent control — reference card</title>
-<meta name="description" content="A verified reference for queuing, steering, interrupting, setting goals, looping, and compacting across five command-line AI agents.">
+<meta name="description" content="A verified reference for interrupting, queuing, steering, goals, loops, and compaction across five command-line AI agents — plus how each one spawns, caps, and lets you watch its subagents.">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#D9DCD4">
 <link rel="canonical" href="https://mauv.is/agent/">
@@ -14,7 +14,7 @@
 <meta property="og:site_name" content="mauv.is">
 <meta property="og:url" content="https://mauv.is/agent/">
 <meta property="og:title" content="Agent Control — What Enter Actually Does">
-<meta property="og:description" content="One habit, five outcomes. Learn how to queue, steer, interrupt, persist, and compact across Claude Code, Codex, Hermes, OpenCode, and OpenClaw.">
+<meta property="og:description" content="Press Enter mid-run and four of five steer — Hermes aborts. A verified control reference for Claude Code, Codex, Hermes, OpenCode, and OpenClaw, including how each handles subagents.">
 <meta property="og:image" content="https://mauv.is/agent/agent-control-og.png">
 <meta property="og:image:secure_url" content="https://mauv.is/agent/agent-control-og.png">
 <meta property="og:image:type" content="image/png">
@@ -24,7 +24,7 @@
 
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Agent Control — What Enter Actually Does">
-<meta name="twitter:description" content="One habit, five outcomes. A verified control reference for five command-line AI agents.">
+<meta name="twitter:description" content="Press Enter mid-run and four of five steer — Hermes aborts. A verified control reference for five command-line AI agents.">
 <meta name="twitter:image" content="https://mauv.is/agent/agent-control-og.png">
 <meta name="twitter:image:alt" content="Agent Control reference card showing one Enter key branching into five different terminal outcomes.">
 <style>
@@ -208,7 +208,7 @@ h1{
 }
 .branch.is-steer .what{ color:var(--ink-mid); font-weight:400; }
 .branch.is-stop  .what{ color:var(--caution); font-weight:600; }
-.branch.is-wait  .what{ color:var(--spot); font-weight:600; }
+/* .is-wait retired when OpenClaw's shipped default changed from collect to steer */
 
 .thesis-foot{
   text-align:center;
@@ -862,8 +862,8 @@ footer{
     </div>
   </div>
   <div class="colophon">
-    <span>Derived from Agent-Control-Cheat-Sheet-Revised-2026-07-25.md</span>
-    <span>Verified 2026-07-25</span>
+    <span>Every cell read from an installed build or a version-matched bundled doc</span>
+    <span>Verified 2026-07-28</span>
   </div>
 </footer>
 
@@ -872,8 +872,9 @@ footer{
 <script>
 /* ═══════════════════════════════════════════════════════════════
    DATA — the single source of truth for this page.
-   Every field traces to Agent-Control-Cheat-Sheet-Revised-2026-07-25.md.
-   To correct the card, edit here and nowhere else.
+   Originally derived from Agent-Control-Cheat-Sheet-Revised-2026-07-25.md,
+   which is now well behind: every cell has since been re-read from the
+   installed builds. Correct the card here and nowhere else.
 
    t   type of object:  key | cmd | mode | none
    g   the literal gesture shown in the grid
@@ -896,16 +897,16 @@ const OPS = [
 
 const AGENTS = [
   {
-    name:"Claude Code", ver:"2.1.218", id:"claude",
+    name:"Claude Code", ver:"2.1.220", id:"claude",
     cells:[
       { t:"key", g:"Esc", sub:"Esc Esc to get the text back", v:"doc",
         d:"One Esc cancels the running tool or turn immediately, and the conversation keeps everything already finished, so you type the replacement yourself. Esc Esc is the separate gesture: it rewinds to an earlier point and prefills that message back into the composer for editing, optionally restoring the files Claude edited along with it.",
         w:"One Esc does not hand your text back. Only the double press prefills the composer.",
-        n:"Installed 2.1.218 ships the tips “Double-tap esc to rewind the conversation to a previous point in time” and “Double-tap esc to rewind the code and/or conversation”, and carries internal state for “the rewind target and composer prefill for edit”. Rewinding does not undo files you edited manually or through Bash." },
+        n:"Installed 2.1.220 ships the tips “Double-tap esc to rewind the conversation to a previous point in time” and “Double-tap esc to rewind the code and/or conversation”, and carries internal state for “the rewind target and composer prefill for edit”. Rewinding does not undo files you edited manually or through Bash." },
       { t:"none", sub:"prompt the plan, or /steer and say do it after", v:"local",
-        d:"No native way to hold several messages and have them run as separate turns, each starting only once the previous one finishes. Enter while Claude is working does stack messages, and Up edits them, but the whole pending set is handed over in a single batch rather than one entry per turn, so five queued messages become one turn carrying five messages. Two workarounds. Before the run, put every step in one prompt as an ordered list and say each must be finished before the next begins. Mid-run, steer and say to do it after: open by withholding action, name the work as later, and ask for it on the todo list, because the todo list rather than the prompt queue is what carries items across the turn boundary. Where Hermes and OpenClaw spell that gesture /steer, Claude Code spells it as an ordinary Enter, since 2.1.218 registers no /steer command of its own.",
+        d:"No native way to hold several messages and have them run as separate turns, each starting only once the previous one finishes. Enter while Claude is working does stack messages, and Up edits them, but the whole pending set is handed over in a single batch rather than one entry per turn, so five queued messages become one turn carrying five messages. Two workarounds. Before the run, put every step in one prompt as an ordered list and say each must be finished before the next begins. Mid-run, steer and say to do it after: open by withholding action, name the work as later, and ask for it on the todo list, because the todo list rather than the prompt queue is what carries items across the turn boundary. Where Hermes and OpenClaw spell that gesture /steer, Claude Code spells it as an ordinary Enter, since 2.1.220 registers no /steer command of its own.",
         w:"Ctrl+S stashes the draft. It does not queue or submit it. There is also no /queue here; that one belongs to other rows of this card.",
-        n:"Installed 2.1.218 ships the hints “Hit Enter to queue up additional messages while Claude is working” and “Press up to edit queued messages”, and its internal command queue holds slash commands and ordinary prompts together. The drain path passes the entire pending array into one call, which is why the batch, not the per-turn split, is the verified part.",
+        n:"Installed 2.1.220 ships the hints “Hit Enter to queue up additional messages while Claude is working” and “Press up to edit queued messages”, and its internal command queue holds slash commands and ordinary prompts together. The drain path passes the entire pending array into one call, which is why the batch, not the per-turn split, is the verified part.",
         x:"Do these strictly in order, finishing each\nbefore starting the next:\n1. …\n2. …\n\n— or, once the run is already going —\n\nDon't act on this yet. When the current task is\nfully done and verified, then do these in order.\nAdd them to your todo list now so they persist:\n1. …\n2. …" },
       { t:"key", g:"Enter", sub:"read at the next tool boundary", v:"doc",
         d:"Type the correction and press Enter. Claude reads it as soon as the current tool action completes and adjusts before deciding its next step." },
@@ -1058,14 +1059,14 @@ const FLEET_OPS = [
 
 const FLEET = [
   {
-    name:"Claude Code", ver:"2.1.218", id:"fclaude",
+    name:"Claude Code", ver:"2.1.220", id:"fclaude",
     cells:[
       { t:"auto", g:"Task tool", sub:"backgrounded by default", v:"local",
         d:"There is no spawn command to type. Claude calls the Task tool on its own when the work splits cleanly, so your influence is the prompt: ask for a subagent, or name a type and it will be matched by its description. Each one gets a fresh context window and returns a report, which is why they help on long sessions.",
-        n:"Installed 2.1.218 states it plainly: “Subagents run in the background by default; you'll be notified when one completes. Pass run_in_background: false for a synchronous run when you need the result before continuing.” Backgrounding by default is what puts them in /tasks. In some nested contexts the build reports that only synchronous subagents are supported." },
-      { t:"mode", g:"CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS", sub:"an environment variable", v:"local",
-        d:"Concurrency is an env var, not a setting in the app. CLAUDE_CODE_MAX_SUBAGENTS_PER_SESSION caps the session total and CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH caps nesting.",
-        n:"Installed 2.1.218 refuses the overflow in its own words: “You can run N subagents at once. Do not retry. If the user wants more concurrent subagents, ask them to increase CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS.”" },
+        n:"Installed 2.1.220 states it plainly: “Subagents run in the background by default; you'll be notified when one completes. Pass run_in_background: false for a synchronous run when you need the result before continuing.” Backgrounding by default is what puts them in /tasks. In some nested contexts the build reports that only synchronous subagents are supported." },
+      { t:"mode", g:"CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS", sub:"defaults to 20", v:"local",
+        d:"Concurrency is an environment variable, not a setting in the app, and the ceiling is far higher than the other four: 20 at once, against a session total of 200. CLAUDE_CODE_MAX_SUBAGENTS_PER_SESSION sets that total and CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH caps nesting.",
+        n:"Defaults read out of installed 2.1.220, where the two constants resolve to 20 and 200. The build refuses the overflow in its own words: “You can run N subagents at once. Do not retry. If the user wants more concurrent subagents, ask them to increase CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS.”" },
       { t:"cmd", g:"/tasks", sub:"alias /bashes", v:"local",
         d:"Described in the build as “View and manage everything running in the background”, covering background shells, async agents, and remote sessions in one list. It is where task ids come from, which is what makes the other two cells in this row work.",
         n:"The build's TaskOutput tool says so directly: “Task IDs can be found using the /tasks command.”" },
@@ -1076,7 +1077,7 @@ const FLEET = [
         d:"Stopping happens from the same /tasks view that lists them, and programmatically a task can be stopped by its id, by a named background agent's name, or by an agent-team teammate's id in name@team form." },
       { t:"mode", g:".claude/agents/*.md", sub:"frontmatter", v:"local",
         d:"One markdown file per agent type. The build's own wording: “Each agent type's model, reasoning effort, and tool access are set in its definition (.claude/agents/*.md frontmatter, or the SDK agents option).” The description field is what Claude matches against when it picks one. Worktree isolation is separate, requested when the agent is spawned rather than declared in the file.",
-        w:"/agents is marked removed in 2.1.218. Its registry description now just points you at the directory." }
+        w:"/agents is marked removed in 2.1.220. Its registry description now just points you at the directory." }
     ]
   },
   {
@@ -1119,8 +1120,9 @@ const FLEET = [
       { t:"cmd", g:"/stop", sub:"kills, then interrupts", v:"local",
         d:"Registered as “Kill all running background processes”, and it does two things in order: process_registry.kill_all() for background processes, then interrupt_all() for delegations, reporting each count separately. Ctrl+C cancels the foreground turn instead.",
         n:"Read from _handle_stop_command in the installed 0.19.0 tree, which prints “Interrupted N background delegation(s)” after the process kill. So the same /stop the first table warns will not touch your foreground run is precisely the one that clears the children." },
-      { t:"none", sub:"inherited, not declared",
-        d:"No per-agent definition files. A child inherits the parent's toolsets with the blocked set removed, and its system prompt is built from the delegated goal plus the context you passed." }
+      { t:"auto", g:"delegate_task(model:)", sub:"per call, not per file", v:"local",
+        d:"The one tool here that is configured at the call site rather than in a file. There are no agent definition documents: a child inherits the parent's toolsets with the blocked set removed, and its system prompt is built from the delegated goal plus whatever context was passed. What the dispatch itself can set is the child's model, its name, its context, and whether it runs in the background.",
+        n:"Parameters read from tools/delegate_tool.py in the installed 0.19.0 tree: model, name, context, and background. Setting model per dispatch is how you keep children cheap without a config file." }
     ]
   },
   {
