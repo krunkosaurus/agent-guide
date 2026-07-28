@@ -853,7 +853,7 @@ footer{
       Check your own build before trusting a gesture.</p>
     </div>
     <div>
-      <h2>Installed versions</h2>
+      <h2>Versions tested</h2>
       <ul id="versions"></ul>
     </div>
     <div>
@@ -872,9 +872,8 @@ footer{
 <script>
 /* ═══════════════════════════════════════════════════════════════
    DATA — the single source of truth for this page.
-   Originally derived from Agent-Control-Cheat-Sheet-Revised-2026-07-25.md,
-   which is now well behind: every cell has since been re-read from the
-   installed builds. Correct the card here and nowhere else.
+   Every cell was read from an installed build or a version-matched
+   bundled doc. Correct the card here and nowhere else.
 
    t   type of object:  key | cmd | mode | none
    g   the literal gesture shown in the grid
@@ -902,11 +901,11 @@ const AGENTS = [
       { t:"key", g:"Esc", sub:"Esc Esc to get the text back", v:"doc",
         d:"One Esc cancels the running tool or turn immediately, and the conversation keeps everything already finished, so you type the replacement yourself. Esc Esc is the separate gesture: it rewinds to an earlier point and prefills that message back into the composer for editing, optionally restoring the files Claude edited along with it.",
         w:"One Esc does not hand your text back. Only the double press prefills the composer.",
-        n:"Installed 2.1.220 ships the tips “Double-tap esc to rewind the conversation to a previous point in time” and “Double-tap esc to rewind the code and/or conversation”, and carries internal state for “the rewind target and composer prefill for edit”. Rewinding does not undo files you edited manually or through Bash." },
+        n:"2.1.220 ships the tips “Double-tap esc to rewind the conversation to a previous point in time” and “Double-tap esc to rewind the code and/or conversation”, and carries internal state for “the rewind target and composer prefill for edit”. Rewinding does not undo files you edited manually or through Bash." },
       { t:"none", sub:"prompt the plan, or /steer and say do it after", v:"local",
         d:"No native way to hold several messages and have them run as separate turns, each starting only once the previous one finishes. Enter while Claude is working does stack messages, and Up edits them, but the whole pending set is handed over in a single batch rather than one entry per turn, so five queued messages become one turn carrying five messages. Two workarounds. Before the run, put every step in one prompt as an ordered list and say each must be finished before the next begins. Mid-run, steer and say to do it after: open by withholding action, name the work as later, and ask for it on the todo list, because the todo list rather than the prompt queue is what carries items across the turn boundary. Where Hermes and OpenClaw spell that gesture /steer, Claude Code spells it as an ordinary Enter, since 2.1.220 registers no /steer command of its own.",
         w:"Ctrl+S stashes the draft. It does not queue or submit it. There is also no /queue here; that one belongs to other rows of this card.",
-        n:"Installed 2.1.220 ships the hints “Hit Enter to queue up additional messages while Claude is working” and “Press up to edit queued messages”, and its internal command queue holds slash commands and ordinary prompts together. The drain path passes the entire pending array into one call, which is why the batch, not the per-turn split, is the verified part.",
+        n:"2.1.220 ships the hints “Hit Enter to queue up additional messages while Claude is working” and “Press up to edit queued messages”, and its internal command queue holds slash commands and ordinary prompts together. The drain path passes the entire pending array into one call, which is why the batch, not the per-turn split, is the verified part.",
         x:"Do these strictly in order, finishing each\nbefore starting the next:\n1. …\n2. …\n\n— or, once the run is already going —\n\nDon't act on this yet. When the current task is\nfully done and verified, then do these in order.\nAdd them to your todo list now so they persist:\n1. …\n2. …" },
       { t:"key", g:"Enter", sub:"read at the next tool boundary", v:"doc",
         d:"Type the correction and press Enter. Claude reads it as soon as the current tool action completes and adjusts before deciding its next step." },
@@ -927,7 +926,7 @@ const AGENTS = [
       { t:"key", g:"Esc", sub:"one press, but it depends when", v:"local",
         d:"Press Esc during the active run to interrupt it, then type and submit the replacement. Esc means something different once the run has stopped: with the composer empty, a single Esc steps back and prefills your last message for editing, and Enter confirms. So Codex needs one press where Claude Code needs two, but only from an empty composer.",
         w:"Do not use /stop. It stops background terminals, not the foreground agent turn.",
-        n:"Foreground interruption was observed directly in installed 0.145.0, but the linked public command page does not clearly document that exact behavior. The step-back gesture is carried in the installed binary as “When the composer is empty, press Esc to step back and edit your last message; Enter confirms.”" },
+        n:"Foreground interruption was observed directly in 0.145.0, but the linked public command page does not clearly document that exact behavior. The step-back gesture is carried in the installed binary as “When the composer is empty, press Esc to step back and edit your last message; Enter confirms.”" },
       { t:"key", g:"Tab", v:"doc",
         d:"While Codex is working, type the follow-up and press Tab. This queues prompts, slash commands, and shell commands for the next turn." },
       { t:"key", g:"Enter", v:"doc",
@@ -961,7 +960,7 @@ const AGENTS = [
         x:'hermes cron create "every 5m" \\\n  "Check whether the deployment finished and report its state" \\\n  --name "Deploy check" \\\n  --deliver local' },
       { t:"cmd", g:"/compress", sub:"/compact is an alias", v:"local",
         d:"The canonical command is /compress. /compress <focus> preserves a topic. /compress here 2 keeps the newest two exchanges verbatim.",
-        n:"The installed 0.19.0 build also accepted /compact as an alias, and accepted a --preview option. Neither appears clearly in the public command reference.",
+        n:"Hermes 0.19.0 also accepted /compact as an alias, and accepted a --preview option. Neither appears clearly in the public command reference.",
         x:"/compress here 2" }
     ]
   },
@@ -970,11 +969,11 @@ const AGENTS = [
     cells:[
       { t:"key", g:"Esc", sub:"one press", v:"local",
         d:"Press Esc once to interrupt the active session, then submit your replacement instructions.",
-        w:"One press, not two. The “Esc twice” description in an earlier draft of this reference was incorrect.",
-        n:"Confirmed in the installed 1.18.5 keymap as session_interrupt, bound to escape and described as “Interrupt current session”." },
+        w:"One press, not two. A second Esc does nothing useful here, unlike Claude Code where the double press is its own gesture.",
+        n:"In the 1.18.5 keymap as session_interrupt, bound to escape and described as “Interrupt current session”." },
       { t:"none", sub:"must use opencode --mini", v:"local",
         d:"The normal TUI does not expose a distinct gesture for submitting a new prompt as a deferred queue entry, so reach for the minimal interface with opencode --mini. Underneath, 1.18.5 carries a Follow-up behavior setting whose description reads “Choose whether follow-up prompts steer immediately or wait in a queue”, with queue and steer as the two options and steer as the shipped default. Once follow-ups queue, a dock collects them with Send now and Edit controls. The API and SDK expose the same choice as delivery: \"queue\". Ctrl+X, Q manages prompts that are already pending.",
-        n:"--mini is a real flag in installed 1.18.5, documented as “start the minimal interactive interface”. The follow-up queue setting and its dock were read out of the same binary, but nothing there tied the queue to --mini specifically, so treat the flag as the reported route rather than a verified requirement. Ctrl+X then Q is confirmed as session_queued_prompts, “Manage queued prompts”.",
+        n:"--mini is a real flag in 1.18.5, documented as “start the minimal interactive interface”. The follow-up queue setting and its dock were read out of the same binary, but nothing there tied the queue to --mini specifically, so treat the flag as the reported route rather than a verified requirement. Ctrl+X then Q is confirmed as session_queued_prompts, “Manage queued prompts”.",
         w:"Ctrl+X then Q is listed twice in the default keymap: once as session_queued_prompts and once among the app_exit bindings. If it quits on you rather than opening the queue, that collision is why." },
       { t:"key", g:"Enter", v:"doc",
         d:"Press Enter during an active run. The inspected v1.18.5 core defaults prompt delivery to steer." },
@@ -984,7 +983,7 @@ const AGENTS = [
         d:"No native /loop. Use an external scheduler or a custom integration." },
       { t:"cmd", g:"/compact", sub:"or /summarize · ⌃X C", v:"local",
         d:"/compact or /summarize. The keyboard shortcut is Ctrl+X, then C.",
-        n:"Confirmed in the installed 1.18.5 keymap as session_compact, bound to <leader>c, where the leader itself defaults to ctrl+x." }
+        n:"In the 1.18.5 keymap as session_compact, bound to <leader>c, where the leader itself defaults to ctrl+x." }
     ]
   },
   {
@@ -994,18 +993,18 @@ const AGENTS = [
         d:"Set /queue interrupt, then send the replacement: the active run for that session is aborted and the newest message runs. /queue reset, or its synonym /queue default, clears the session override afterward. Alternatively send /stop, which aborts the current run on its own." },
       { t:"mode", g:"/queue followup", sub:"the default is now steer", v:"doc",
         d:"/queue followup stops steering and enqueues each message as its own later agent turn once the current run ends. /queue collect also stops steering but coalesces the waiting messages into a single follow-up turn after the quiet window, draining them individually only when they target different channels or threads. /queue reset or /queue default clears the session override.",
-        n:"Version drift, now resolved in the other direction. Installed 2026.3.13 defaulted to collect. 2026.7.1-2 documents mode: “steer” as the shipped default, alongside debounceMs 500, cap 20, and drop: “summarize”." },
+        n:"On an older build this differs: 2026.3.13 shipped collect as the default. 2026.7.1-2 documents mode: “steer”, alongside debounceMs 500, cap 20, and drop: “summarize”." },
       { t:"cmd", g:"/steer", sub:"or /tell · now a real command", v:"doc",
         d:"/steer <message> injects guidance into the active run for the current session, and /tell is its alias. Steering is also the shipped default for ordinary messages, so plain text sent mid-run steers unless the mode was changed. Pending steering messages are delivered after the current assistant turn finishes executing its tool calls, before the next model call.",
-        n:"Version drift, now resolved. In 2026.3.13 the only /steer was /steer <id> <message> aimed at a subagent, and no top-level form existed. 2026.7.1-2 documents top-level /steer <message> against the current session's active run.",
+        n:"On an older build this differs: in 2026.3.13 the only /steer was /steer <id> <message>, aimed at a subagent, with no top-level form at all. If your /steer complains about a missing id, that is the build you are on.",
         x:"/steer prefer the smaller patch and keep the tests focused" },
       { t:"cmd", g:"/goal", sub:"start · pause · resume · complete", v:"doc",
         d:"/goal start <objective> creates one, and the start keyword is optional because any text after /goal that is not a known action word is treated as a new objective. Bare /goal shows status. edit, pause, resume, complete, block, and clear manage it. A goal is durable session state: it moves with the session key, survives process restarts, and appears in the TUI footer.",
-        n:"Version drift, now resolved. This card previously recorded /goal as absent, which was correct for 2026.3.13. 2026.7.1-2 ships it.",
+        n:"On an older build this is missing entirely: 2026.3.13 had no /goal in its help, its bundled documentation, or its command registry. It arrived in the releases since.",
         x:"/goal start get CI green for PR 87469 and push the fix" },
       { t:"none", sub:"use gateway cron",
         d:"No native /loop. Use Gateway cron from the shell.",
-        n:"Checked against 2026.7.1-2: slash-commands.md still lists no /loop, and cron add still accepts --name, --every, --session <main|isolated>, --message, and --announce.",
+        n:"In 2026.7.1-2, slash-commands.md still lists no /loop, and cron add still accepts --name, --every, --session <main|isolated>, --message, and --announce.",
         x:'openclaw cron add \\\n  --name "Deploy check" \\\n  --every 5m \\\n  --session isolated \\\n  --message "Check whether the deployment finished" \\\n  --announce' },
       { t:"cmd", g:"/compact", sub:"takes instructions", v:"doc",
         d:"/compact accepts optional instructions describing what to preserve.",
@@ -1063,10 +1062,10 @@ const FLEET = [
     cells:[
       { t:"auto", g:"Task tool", sub:"backgrounded by default", v:"local",
         d:"There is no spawn command to type. Claude calls the Task tool on its own when the work splits cleanly, so your influence is the prompt: ask for a subagent, or name a type and it will be matched by its description. Each one gets a fresh context window and returns a report, which is why they help on long sessions.",
-        n:"Installed 2.1.220 states it plainly: “Subagents run in the background by default; you'll be notified when one completes. Pass run_in_background: false for a synchronous run when you need the result before continuing.” Backgrounding by default is what puts them in /tasks. In some nested contexts the build reports that only synchronous subagents are supported." },
+        n:"2.1.220 states it plainly: “Subagents run in the background by default; you'll be notified when one completes. Pass run_in_background: false for a synchronous run when you need the result before continuing.” Backgrounding by default is what puts them in /tasks. In some nested contexts the build reports that only synchronous subagents are supported." },
       { t:"mode", g:"CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS", sub:"defaults to 20", v:"local",
         d:"Concurrency is an environment variable, not a setting in the app, and the ceiling is far higher than the other four: 20 at once, against a session total of 200. CLAUDE_CODE_MAX_SUBAGENTS_PER_SESSION sets that total and CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH caps nesting.",
-        n:"Defaults read out of installed 2.1.220, where the two constants resolve to 20 and 200. The build refuses the overflow in its own words: “You can run N subagents at once. Do not retry. If the user wants more concurrent subagents, ask them to increase CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS.”" },
+        n:"In 2.1.220 the two constants resolve to 20 and 200. The build refuses the overflow in its own words: “You can run N subagents at once. Do not retry. If the user wants more concurrent subagents, ask them to increase CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS.”" },
       { t:"cmd", g:"/tasks", sub:"alias /bashes", v:"local",
         d:"Described in the build as “View and manage everything running in the background”, covering background shells, async agents, and remote sessions in one list. It is where task ids come from, which is what makes the other two cells in this row work.",
         n:"The build's TaskOutput tool says so directly: “Task IDs can be found using the /tasks command.”" },
@@ -1087,13 +1086,13 @@ const FLEET = [
         d:"Model-invoked, with no user-facing spawn command. The tool description carried in the installed binary reads “Spawn a sub-agent for a well-scoped task.” It heads a family of four: spawn_agent, send_input, resume_agent, and close_agent." },
       { t:"mode", g:"multi_agent.max_concurrent_subagents", sub:"the feature ships on", v:"local",
         d:"Config sets the cap, nested under a multi_agent block with its own enabled flag. job_max_runtime_seconds bounds how long one may run. Codex is the only one of the five that will tell you its own state: codex features list prints all 96 flags with stage and effective value.",
-        n:"Run against installed 0.145.0, that listing reports multi_agent as stable and true, so sub-agents are on without opting in. multi_agent_v2 exists but ships false, and multi_agent_mode and enable_fanout are both removed. The build's config example reads multi_agent: { \"enabled\": true, \"max_concurrent_subagents\": 3 }; treat that 3 as illustrative rather than a proven default.",
+        n:"That listing reports multi_agent as stable and true, so sub-agents are on without opting in. multi_agent_v2 exists but ships false, and multi_agent_mode and enable_fanout are both removed. The build's config example reads multi_agent: { \"enabled\": true, \"max_concurrent_subagents\": 3 }; treat that 3 as illustrative rather than a proven default.",
         x:"codex features list | grep multi_agent" },
       { t:"cmd", g:"/agent", sub:"also /ps for terminals", v:"local",
         d:"Codex is navigational rather than tabular, like OpenCode: /agent is described in the build as “switch the active agent thread”, so you move into a child rather than reading a list of them. /ps separately covers background terminals, described as “list background terminals”." },
       { t:"cmd", g:"/agent", sub:"switch in and read", v:"local",
         d:"Inspecting means becoming the thread. You switch to the child and continue from inside it. send_input is the matching tool, described in the build as covering follow-up, interrupt, redirect, and queue against an existing agent, which is table one's whole vocabulary aimed at a child instead of the main run.",
-        n:"Descriptions read from the installed 0.145.0 binary. SubagentStart and SubagentStop hooks also fire around lifecycle if you would rather log than watch.",
+        n:"Descriptions from the 0.145.0 binary. SubagentStart and SubagentStop hooks also fire around lifecycle if you would rather log than watch.",
         w:"The guidance bundled in the build warns to clean up subagents' artifacts to avoid contaminating later work." },
       { t:"auto", g:"close_agent", sub:"resume_agent reopens", v:"local",
         d:"close_agent is described as close, shutdown, or stop against an agent or subagent thread, and resume_agent reopens a closed one by id. Both are model-invoked rather than typed.",
@@ -1107,22 +1106,22 @@ const FLEET = [
     cells:[
       { t:"auto", g:"delegate_task", sub:"single or batch", v:"local",
         d:"Model-invoked, with a batch mode that dispatches several children in parallel. Each child gets a fresh conversation with none of the parent's history, its own task_id and terminal session, and the parent's toolsets minus a blocked set. The parent's context only ever sees the call and the summary.",
-        n:"Read from tools/delegate_tool.py in the installed 0.19.0 tree. delegate_task, clarify, and memory are stripped from children, so they cannot recurse, question the user, or write shared memory." },
+        n:"Read from tools/delegate_tool.py in Hermes 0.19.0. delegate_task, clarify, and memory are stripped from children, so they cannot recurse, question the user, or write shared memory." },
       { t:"mode", g:"delegation.max_concurrent_children", sub:"or env · default 3", v:"local",
         d:"Config first, then the DELEGATION_MAX_CONCURRENT_CHILDREN environment variable, then a default of 3. There is no hard ceiling in the code, though the build logs a warning past 10 on the grounds that every child spends its own tokens." },
       { t:"cmd", g:"/agents", sub:"alias /tasks · ends with idle", v:"local",
         d:"Registered as “Show active agents and running tasks”, and the most complete single answer of the five. It prints running processes with session id, uptime, and command; a count of recently finished ones; then background delegations with delegation id, status, and goal; and it closes by naming the agent's own state as running or idle.",
-        n:"Read from the command registry and _handle_agents_command in the installed 0.19.0 tree. Background delegations appear here only when dispatched with delegate_task(background=true); /background, aliased bg and btw, is what runs a prompt that way." },
+        n:"Read from the command registry and _handle_agents_command in Hermes 0.19.0. Background delegations appear here only when dispatched with delegate_task(background=true); /background, aliased bg and btw, is what runs a prompt that way." },
       { t:"cmd", g:"tail -f", sub:"a live log per child", v:"local",
         d:"The most watchable of the five. Every dispatch pre-creates one append-only, human-readable log per child, written at dispatch time precisely so tail -f attaches immediately rather than waiting for output. Each line is one child event: assistant text, thinking, tool calls, tool results, lifecycle markers. The paths are returned from delegate_task so the parent, or you, can watch a child work instead of waiting blind for the consolidated summary.",
         n:"Logs live under <hermes_home>/cache/delegation/live/<delegation_id>/task-<n>.log. That directory is mounted read-only into Docker, Modal, and SSH backends, so the logs stay readable from any of them.",
         x:"tail -f ~/.hermes/cache/delegation/live/<delegation_id>/task-1.log" },
       { t:"cmd", g:"/stop", sub:"kills, then interrupts", v:"local",
         d:"Registered as “Kill all running background processes”, and it does two things in order: process_registry.kill_all() for background processes, then interrupt_all() for delegations, reporting each count separately. Ctrl+C cancels the foreground turn instead.",
-        n:"Read from _handle_stop_command in the installed 0.19.0 tree, which prints “Interrupted N background delegation(s)” after the process kill. So the same /stop the first table warns will not touch your foreground run is precisely the one that clears the children." },
+        n:"Read from _handle_stop_command in Hermes 0.19.0, which prints “Interrupted N background delegation(s)” after the process kill. So the same /stop the first table warns will not touch your foreground run is precisely the one that clears the children." },
       { t:"auto", g:"delegate_task(model:)", sub:"per call, not per file", v:"local",
         d:"The one tool here that is configured at the call site rather than in a file. There are no agent definition documents: a child inherits the parent's toolsets with the blocked set removed, and its system prompt is built from the delegated goal plus whatever context was passed. What the dispatch itself can set is the child's model, its name, its context, and whether it runs in the background.",
-        n:"Parameters read from tools/delegate_tool.py in the installed 0.19.0 tree: model, name, context, and background. Setting model per dispatch is how you keep children cheap without a config file." }
+        n:"Parameters read from tools/delegate_tool.py in Hermes 0.19.0: model, name, context, and background. Setting model per dispatch is how you keep children cheap without a config file." }
     ]
   },
   {
@@ -1133,13 +1132,13 @@ const FLEET = [
         w:"A newly created subagent does not automatically see your current context. Whatever it needs has to be in the prompt." },
       { t:"none", sub:"no such setting",
         d:"Alone among the five, OpenCode gives you no cap to set. An agent definition takes description, disable, mode, model, permission, prompt, and tools, and none of those bounds how many run at once.",
-        n:"Checked twice in installed 1.18.5. The agent config schema has no concurrency field, and every “parallel” or “concurrency” string in the binary belongs either to its Effect runtime internals or to a websearch provider that happens to be named Parallel. Recorded as absent from the configuration surface rather than merely unfound." },
+        n:"The agent config schema in 1.18.5 has no concurrency field, and the only “parallel” and “concurrency” strings in the binary belong to its Effect runtime internals or to a websearch provider named Parallel. If you need a ceiling here, there is nothing to set." },
       { t:"key", g:"→ / ←", sub:"cycle child sessions", v:"local",
         d:"Subagent work opens as child sessions hanging off the parent, so the roster of running work is navigational rather than a list: right goes to the next child, left to the previous, Ctrl+X then Down jumps to the first, and quick-switch slots hold the ones you pin. Ctrl+X then A lists agents and Ctrl+X then L lists all sessions, but those are pickers over what exists rather than a view of what is running now.",
-        n:"Bindings read from the installed 1.18.5 keymap, where the leader defaults to ctrl+x: session_child_cycle, session_child_cycle_reverse, session_child_first, session_parent, agent_list, and session_list." },
+        n:"From the 1.18.5 keymap, where the leader defaults to ctrl+x: session_child_cycle, session_child_cycle_reverse, session_child_first, session_parent, agent_list, and session_list." },
       { t:"key", g:"↑", sub:"and back down again", v:"local",
         d:"Up goes to the parent session, and cycling back down enters a child to read its work in full. Unlike the tools that hand back only a summary, the child transcript is a session you can open and scroll.",
-        n:"Bindings read from the installed 1.18.5 keymap: session_child_cycle, session_child_cycle_reverse, session_child_first, and session_parent, described there as “Go to previous child session” and “Go to parent session”." },
+        n:"From the 1.18.5 keymap: session_child_cycle, session_child_cycle_reverse, session_child_first, and session_parent, described there as “Go to previous child session” and “Go to parent session”." },
       { t:"key", g:"Esc", sub:"one press", v:"doc",
         d:"Esc interrupts the active session. Enter the child first if the child is what you mean to stop." },
       { t:"cmd", g:"opencode agent create", sub:"· agent list", v:"doc",
