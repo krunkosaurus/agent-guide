@@ -1,0 +1,633 @@
+# Agent control reference
+
+Verified 2026-07-28. Every cell read from a running build or a version-matched
+bundled doc. Each row is pinned to the version beside it — check your own build
+before trusting a gesture.
+
+> Generated from `index.html` by `gen-reference.mjs`. Edit the card, not this file.
+
+## Versions tested
+
+| Tool | Version |
+| --- | --- |
+| Claude Code | `2.1.220` |
+| Codex | `0.145.0` |
+| Hermes | `0.19.0` |
+| OpenCode | `1.18.5` |
+| OpenClaw | `2026.7.1-2` |
+
+## What Enter actually does
+
+Press Enter while the agent is working and four of the five steer the run in
+flight. Hermes aborts it. That difference is why this table exists.
+
+| Agent | Cancel & override | Queue | Steer | Goal | Loop | Compact |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Claude Code** | `Esc` | — | `Enter` | `/goal` | `/loop 5m` | `/compact` |
+| **Codex** | `Esc` | `Tab` | `Enter` | `/goal` | — | `/compact` |
+| **Hermes** | `Enter` | `/queue` | `/steer` | `/goal` | — | `/compress` |
+| **OpenCode** | `Esc` | — | `Enter` | — | — | `/compact` |
+| **OpenClaw** | `/queue interrupt` | `/queue followup` | `/steer` | `/goal` | — | `/compact` |
+
+- **Cancel & override** — Stop or redirect. Newest instructions win.
+- **Queue** — Saved for a separate turn after the run finishes.
+- **Steer** — Added to the run in flight, at its next safe boundary.
+- **Goal** — Keep starting turns until a condition is met.
+- **Loop** — Repeat a prompt on a timer or schedule.
+- **Compact** — Summarize old history to free context. Files untouched.
+
+### Claude Code `2.1.220`
+
+#### Cancel & override: `Esc`
+
+*Esc Esc to get the text back*
+
+One Esc cancels the running tool or turn immediately, and the conversation keeps everything already finished, so you type the replacement yourself. Esc Esc is the separate gesture: it rewinds to an earlier point and prefills that message back into the composer for editing, optionally restoring the files Claude edited along with it.
+
+> **Trap.** One Esc does not hand your text back. Only the double press prefills the composer.
+
+> **Note.** 2.1.220 ships the tips “Double-tap esc to rewind the conversation to a previous point in time” and “Double-tap esc to rewind the code and/or conversation”, and carries internal state for “the rewind target and composer prefill for edit”. Rewinding does not undo files you edited manually or through Bash.
+
+#### Queue: no native support — *verified in build*
+
+*prompt the plan, or /steer and say do it after*
+
+No native way to hold several messages and have them run as separate turns, each starting only once the previous one finishes. Enter while Claude is working does stack messages, and Up edits them, but the whole pending set is handed over in a single batch rather than one entry per turn, so five queued messages become one turn carrying five messages. Two workarounds. Before the run, put every step in one prompt as an ordered list and say each must be finished before the next begins. Mid-run, steer and say to do it after: open by withholding action, name the work as later, and ask for it on the todo list, because the todo list rather than the prompt queue is what carries items across the turn boundary. Where Hermes and OpenClaw spell that gesture /steer, Claude Code spells it as an ordinary Enter, since 2.1.220 registers no /steer command of its own.
+
+> **Trap.** Ctrl+S stashes the draft. It does not queue or submit it. There is also no /queue here; that one belongs to other rows of this card.
+
+> **Note.** 2.1.220 ships the hints “Hit Enter to queue up additional messages while Claude is working” and “Press up to edit queued messages”, and its internal command queue holds slash commands and ordinary prompts together. The drain path passes the entire pending array into one call, which is why the batch, not the per-turn split, is the verified part.
+
+```text
+Do these strictly in order, finishing each
+before starting the next:
+1. …
+2. …
+
+— or, once the run is already going —
+
+Don't act on this yet. When the current task is
+fully done and verified, then do these in order.
+Add them to your todo list now so they persist:
+1. …
+2. …
+```
+
+#### Steer: `Enter`
+
+*read at the next tool boundary*
+
+Type the correction and press Enter. Claude reads it as soon as the current tool action completes and adjusts before deciding its next step.
+
+#### Goal: `/goal`
+
+*clear · stop · off · reset*
+
+/goal <completion condition> starts or replaces the goal. Bare /goal shows status. /goal clear stops it, and stop, off, reset, none, and cancel are clear aliases in the tested version. A goal starts another turn as soon as the prior turn finishes, and stops when its evaluator confirms the condition.
+
+```text
+/goal npm test exits 0 and npm run lint is clean
+```
+
+#### Loop: `/loop 5m`
+
+*the only native loop*
+
+/loop 5m <prompt> repeats on a fixed interval. /loop <prompt> lets Claude choose the delay. Bare /loop runs its maintenance prompt. Press Esc while it waits to stop it. Unlike /goal, a loop waits between runs and continues until stopped, completed, or its scheduled-task lifetime expires.
+
+```text
+/loop 5m check whether the deployment has finished
+```
+
+#### Compact: `/compact`
+
+*takes instructions*
+
+/compact accepts optional instructions describing what to preserve.
+
+```text
+/compact retain the implementation plan, test results, and unresolved risks
+```
+
+### Codex `0.145.0`
+
+#### Cancel & override: `Esc` — *verified in build*
+
+*one press, but it depends when*
+
+Press Esc during the active run to interrupt it, then type and submit the replacement. Esc means something different once the run has stopped: with the composer empty, a single Esc steps back and prefills your last message for editing, and Enter confirms. So Codex needs one press where Claude Code needs two, but only from an empty composer.
+
+> **Trap.** Do not use /stop. It stops background terminals, not the foreground agent turn.
+
+> **Note.** Foreground interruption was observed directly in 0.145.0, but the linked public command page does not clearly document that exact behavior. The step-back gesture is carried in the installed binary as “When the composer is empty, press Esc to step back and edit your last message; Enter confirms.”
+
+#### Queue: `Tab`
+
+While Codex is working, type the follow-up and press Tab. This queues prompts, slash commands, and shell commands for the next turn.
+
+#### Steer: `Enter`
+
+While Codex is working, type your guidance and press Enter.
+
+#### Goal: `/goal`
+
+*edit · pause · resume · clear*
+
+/goal <objective> sets it. Bare /goal shows it. /goal edit, /goal pause, /goal resume, and /goal clear manage it.
+
+```text
+/goal Get the test suite green and preserve existing API behavior
+```
+
+#### Loop: no native support
+
+*use /goal instead*
+
+No native /loop in this CLI. Use /goal for outcome-driven repetition, or an external scheduler or Codex automation for timed work.
+
+#### Compact: `/compact`
+
+*then confirm*
+
+Run /compact, then confirm. No focus argument is documented for this version.
+
+### Hermes `0.19.0`
+
+#### Cancel & override: `Enter`
+
+*default mode: /busy interrupt*
+
+The default busy mode is /busy interrupt: type replacement instructions and press Enter while Hermes is busy, and the active run is redirected. Ctrl+C cancels the current CLI turn outright.
+
+> **Trap.** In CLI and TUI, /stop stops background processes, not the foreground run. On messaging gateways, /stop can also interrupt the active agent.
+
+#### Queue: `/queue`
+
+*or /q · /busy queue*
+
+/queue <prompt> or /q <prompt> queues one full next turn. /busy queue makes ordinary Enter submissions queue whenever Hermes is busy.
+
+```text
+/queue After the current task, write a concise changelog
+```
+
+#### Steer: `/steer`
+
+*or /busy steer*
+
+/steer <prompt> injects after the next tool call. /busy steer makes ordinary Enter submissions steer while busy.
+
+```text
+/steer Use the smaller patch and do not modify public interfaces
+```
+
+#### Goal: `/goal`
+
+*draft · wait · /subgoal*
+
+/goal <objective> starts it. /goal status, /goal show, /goal draft <objective>, /goal pause, /goal resume, and /goal clear manage it. Also supports /goal wait <pid>, /goal unwait, and /subgoal.
+
+```text
+/goal draft Finish the migration with all tests passing
+```
+
+#### Loop: no native support
+
+*use /cron*
+
+No native /loop. Use /cron in-session, or create a scheduled task from the shell.
+
+```text
+hermes cron create "every 5m" \
+  "Check whether the deployment finished and report its state" \
+  --name "Deploy check" \
+  --deliver local
+```
+
+#### Compact: `/compress` — *verified in build*
+
+*/compact is an alias*
+
+The canonical command is /compress. /compress <focus> preserves a topic. /compress here 2 keeps the newest two exchanges verbatim.
+
+> **Note.** Hermes 0.19.0 also accepted /compact as an alias, and accepted a --preview option. Neither appears clearly in the public command reference.
+
+```text
+/compress here 2
+```
+
+### OpenCode `1.18.5`
+
+#### Cancel & override: `Esc` — *verified in build*
+
+*one press*
+
+Press Esc once to interrupt the active session, then submit your replacement instructions.
+
+> **Trap.** One press, not two. A second Esc does nothing useful here, unlike Claude Code where the double press is its own gesture.
+
+> **Note.** In the 1.18.5 keymap as session_interrupt, bound to escape and described as “Interrupt current session”.
+
+#### Queue: no native support — *verified in build*
+
+*must use opencode --mini*
+
+The normal TUI does not expose a distinct gesture for submitting a new prompt as a deferred queue entry, so reach for the minimal interface with opencode --mini. Underneath, 1.18.5 carries a Follow-up behavior setting whose description reads “Choose whether follow-up prompts steer immediately or wait in a queue”, with queue and steer as the two options and steer as the shipped default. Once follow-ups queue, a dock collects them with Send now and Edit controls. The API and SDK expose the same choice as delivery: "queue". Ctrl+X, Q manages prompts that are already pending.
+
+> **Trap.** Ctrl+X then Q is listed twice in the default keymap: once as session_queued_prompts and once among the app_exit bindings. If it quits on you rather than opening the queue, that collision is why.
+
+> **Note.** --mini is a real flag in 1.18.5, documented as “start the minimal interactive interface”. The follow-up queue setting and its dock were read out of the same binary, but nothing there tied the queue to --mini specifically, so treat the flag as the reported route rather than a verified requirement. Ctrl+X then Q is confirmed as session_queued_prompts, “Manage queued prompts”.
+
+#### Steer: `Enter`
+
+Press Enter during an active run. The inspected v1.18.5 core defaults prompt delivery to steer.
+
+#### Goal: no native support
+
+*not available*
+
+No native /goal in this CLI.
+
+#### Loop: no native support
+
+*external scheduler*
+
+No native /loop. Use an external scheduler or a custom integration.
+
+#### Compact: `/compact` — *verified in build*
+
+*or /summarize · ⌃X C*
+
+/compact or /summarize. The keyboard shortcut is Ctrl+X, then C.
+
+> **Note.** In the 1.18.5 keymap as session_compact, bound to <leader>c, where the leader itself defaults to ctrl+x.
+
+### OpenClaw `2026.7.1-2`
+
+#### Cancel & override: `/queue interrupt`
+
+*then /queue reset*
+
+Set /queue interrupt, then send the replacement: the active run for that session is aborted and the newest message runs. /queue reset, or its synonym /queue default, clears the session override afterward. Alternatively send /stop, which aborts the current run on its own.
+
+#### Queue: `/queue followup`
+
+*the default is now steer*
+
+/queue followup stops steering and enqueues each message as its own later agent turn once the current run ends. /queue collect also stops steering but coalesces the waiting messages into a single follow-up turn after the quiet window, draining them individually only when they target different channels or threads. /queue reset or /queue default clears the session override.
+
+> **Note.** On an older build this differs: 2026.3.13 shipped collect as the default. 2026.7.1-2 documents mode: “steer”, alongside debounceMs 500, cap 20, and drop: “summarize”.
+
+#### Steer: `/steer`
+
+*or /tell · now a real command*
+
+/steer <message> injects guidance into the active run for the current session, and /tell is its alias. Steering is also the shipped default for ordinary messages, so plain text sent mid-run steers unless the mode was changed. Pending steering messages are delivered after the current assistant turn finishes executing its tool calls, before the next model call.
+
+> **Note.** On an older build this differs: in 2026.3.13 the only /steer was /steer <id> <message>, aimed at a subagent, with no top-level form at all. If your /steer complains about a missing id, that is the build you are on.
+
+```text
+/steer prefer the smaller patch and keep the tests focused
+```
+
+#### Goal: `/goal`
+
+*start · pause · resume · complete*
+
+/goal start <objective> creates one, and the start keyword is optional because any text after /goal that is not a known action word is treated as a new objective. Bare /goal shows status. edit, pause, resume, complete, block, and clear manage it. A goal is durable session state: it moves with the session key, survives process restarts, and appears in the TUI footer.
+
+> **Note.** On an older build this is missing entirely: 2026.3.13 had no /goal in its help, its bundled documentation, or its command registry. It arrived in the releases since.
+
+```text
+/goal start get CI green for PR 87469 and push the fix
+```
+
+#### Loop: no native support
+
+*use gateway cron*
+
+No native /loop. Use Gateway cron from the shell.
+
+> **Note.** In 2026.7.1-2, slash-commands.md still lists no /loop, and cron add still accepts --name, --every, --session <main|isolated>, --message, and --announce.
+
+```text
+openclaw cron add \
+  --name "Deploy check" \
+  --every 5m \
+  --session isolated \
+  --message "Check whether the deployment finished" \
+  --announce
+```
+
+#### Compact: `/compact`
+
+*takes instructions*
+
+/compact accepts optional instructions describing what to preserve.
+
+```text
+/compact Focus on decisions and unfinished work
+```
+
+## When it hands the work to someone else
+
+All five spawn subagents, and all five spawn them the same way: the model
+decides. None gives you a command to start one. What separates them is whether
+you can watch a child work, or only read what it chose to report when done.
+
+| Agent | Spawn | Concurrency | Roster | Inspect | Stop | Define |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Claude Code** | `Task tool` | `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` | `/tasks` | `/tasks` | `/tasks` | `.claude/agents/*.md` |
+| **Codex** | `spawn_agent` | `multi_agent.max_concurrent_subagents` | `/agent` | `/agent` | `close_agent` | `default_subagent_model` |
+| **Hermes** | `delegate_task` | `delegation.max_concurrent_children` | `/agents` | `tail -f` | `/stop` | `delegate_task(model:)` |
+| **OpenCode** | `Task tool` | — | `→ / ←` | `↑` | `Esc` | `opencode agent create` |
+| **OpenClaw** | `sessions_spawn` | `agents.defaults.subagents.maxConcurrent` | `/subagents list` | `/subagents log` | `/stop` | `agents.defaults.subagents.model` |
+
+- **Spawn** — What starts a subagent, and whether you get a say.
+- **Concurrency** — The cap on how many run at once, and where it is set.
+- **Roster** — See which are running, idle, or finished.
+- **Inspect** — Watch or read what a subagent actually did.
+- **Stop** — Halt one, or all of them.
+- **Define** — Give a subagent its model, tools, and identity.
+
+### Claude Code `2.1.220`
+
+#### Spawn: `Task tool` *(model-invoked)* — *verified in build*
+
+*backgrounded by default*
+
+There is no spawn command to type. Claude calls the Task tool on its own when the work splits cleanly, so your influence is the prompt: ask for a subagent, or name a type and it will be matched by its description. Each one gets a fresh context window and returns a report, which is why they help on long sessions.
+
+> **Note.** 2.1.220 states it plainly: “Subagents run in the background by default; you'll be notified when one completes. Pass run_in_background: false for a synchronous run when you need the result before continuing.” Backgrounding by default is what puts them in /tasks. In some nested contexts the build reports that only synchronous subagents are supported.
+
+#### Concurrency: `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` — *verified in build*
+
+*defaults to 20*
+
+Concurrency is an environment variable, not a setting in the app, and the ceiling is far higher than the other four: 20 at once, against a session total of 200. CLAUDE_CODE_MAX_SUBAGENTS_PER_SESSION sets that total and CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH caps nesting.
+
+> **Note.** In 2.1.220 the two constants resolve to 20 and 200. The build refuses the overflow in its own words: “You can run N subagents at once. Do not retry. If the user wants more concurrent subagents, ask them to increase CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS.”
+
+#### Roster: `/tasks` — *verified in build*
+
+*alias /bashes*
+
+Described in the build as “View and manage everything running in the background”, covering background shells, async agents, and remote sessions in one list. It is where task ids come from, which is what makes the other two cells in this row work.
+
+> **Note.** The build's TaskOutput tool says so directly: “Task IDs can be found using the /tasks command.”
+
+#### Inspect: `/tasks` — *verified in build*
+
+*the transcript is on disk*
+
+Two different answers depending on where you look. Into the parent conversation, only the final report returns, never the intermediate reasoning or tool calls. On disk it is all there: a subagent task's output path is a symlink to the full conversation transcript as JSONL, so nothing is actually lost, it is merely kept out of context on purpose.
+
+> **Trap.** That symlink is why the build tells agents not to read a subagent's .output file: it is the entire child transcript and will overflow the context window. Open it yourself, outside the session, rather than asking Claude to read it back.
+
+#### Stop: `/tasks` — *verified in build*
+
+*or stop it by name*
+
+Stopping happens from the same /tasks view that lists them, and programmatically a task can be stopped by its id, by a named background agent's name, or by an agent-team teammate's id in name@team form.
+
+#### Define: `.claude/agents/*.md` — *verified in build*
+
+*frontmatter*
+
+One markdown file per agent type. The build's own wording: “Each agent type's model, reasoning effort, and tool access are set in its definition (.claude/agents/*.md frontmatter, or the SDK agents option).” The description field is what Claude matches against when it picks one. Worktree isolation is separate, requested when the agent is spawned rather than declared in the file.
+
+> **Trap.** /agents is marked removed in 2.1.220. Its registry description now just points you at the directory.
+
+### Codex `0.145.0`
+
+#### Spawn: `spawn_agent` *(model-invoked)* — *verified in build*
+
+*Codex decides*
+
+Model-invoked, with no user-facing spawn command. The tool description carried in the installed binary reads “Spawn a sub-agent for a well-scoped task.” It heads a family of four: spawn_agent, send_input, resume_agent, and close_agent.
+
+#### Concurrency: `multi_agent.max_concurrent_subagents` — *verified in build*
+
+*the feature ships on*
+
+Config sets the cap, nested under a multi_agent block with its own enabled flag. job_max_runtime_seconds bounds how long one may run. Codex is the only one of the five that will tell you its own state: codex features list prints all 96 flags with stage and effective value.
+
+> **Note.** That listing reports multi_agent as stable and true, so sub-agents are on without opting in. multi_agent_v2 exists but ships false, and multi_agent_mode and enable_fanout are both removed. The build's config example reads multi_agent: { "enabled": true, "max_concurrent_subagents": 3 }; treat that 3 as illustrative rather than a proven default.
+
+```text
+codex features list | grep multi_agent
+```
+
+#### Roster: `/agent` — *verified in build*
+
+*also /ps for terminals*
+
+Codex is navigational rather than tabular, like OpenCode: /agent is described in the build as “switch the active agent thread”, so you move into a child rather than reading a list of them. /ps separately covers background terminals, described as “list background terminals”.
+
+#### Inspect: `/agent` — *verified in build*
+
+*switch in and read*
+
+Inspecting means becoming the thread. You switch to the child and continue from inside it. send_input is the matching tool, described in the build as covering follow-up, interrupt, redirect, and queue against an existing agent, which is table one's whole vocabulary aimed at a child instead of the main run.
+
+> **Trap.** The guidance bundled in the build warns to clean up subagents' artifacts to avoid contaminating later work.
+
+> **Note.** Descriptions from the 0.145.0 binary. SubagentStart and SubagentStop hooks also fire around lifecycle if you would rather log than watch.
+
+#### Stop: `close_agent` *(model-invoked)* — *verified in build*
+
+*resume_agent reopens*
+
+close_agent is described as close, shutdown, or stop against an agent or subagent thread, and resume_agent reopens a closed one by id. Both are model-invoked rather than typed.
+
+> **Trap.** /stop is not the subagent control here. In this build it is “stop all background terminals”, which is the same trap the first table records for the foreground run.
+
+#### Define: `default_subagent_model` — *verified in build*
+
+*+ reasoning effort*
+
+default_subagent_model and default_subagent_reasoning_effort decide what sub-agents run as, so you can keep the parent expensive and the children cheap.
+
+### Hermes `0.19.0`
+
+#### Spawn: `delegate_task` *(model-invoked)* — *verified in build*
+
+*single or batch*
+
+Model-invoked, with a batch mode that dispatches several children in parallel. Each child gets a fresh conversation with none of the parent's history, its own task_id and terminal session, and the parent's toolsets minus a blocked set. The parent's context only ever sees the call and the summary.
+
+> **Note.** Read from tools/delegate_tool.py in Hermes 0.19.0. delegate_task, clarify, and memory are stripped from children, so they cannot recurse, question the user, or write shared memory.
+
+#### Concurrency: `delegation.max_concurrent_children` — *verified in build*
+
+*or env · default 3*
+
+Config first, then the DELEGATION_MAX_CONCURRENT_CHILDREN environment variable, then a default of 3. There is no hard ceiling in the code, though the build logs a warning past 10 on the grounds that every child spends its own tokens.
+
+#### Roster: `/agents` — *verified in build*
+
+*alias /tasks · ends with idle*
+
+Registered as “Show active agents and running tasks”, and the most complete single answer of the five. It prints running processes with session id, uptime, and command; a count of recently finished ones; then background delegations with delegation id, status, and goal; and it closes by naming the agent's own state as running or idle.
+
+> **Note.** Read from the command registry and _handle_agents_command in Hermes 0.19.0. Background delegations appear here only when dispatched with delegate_task(background=true); /background, aliased bg and btw, is what runs a prompt that way.
+
+#### Inspect: `tail -f` — *verified in build*
+
+*a live log per child*
+
+The most watchable of the five. Every dispatch pre-creates one append-only, human-readable log per child, written at dispatch time precisely so tail -f attaches immediately rather than waiting for output. Each line is one child event: assistant text, thinking, tool calls, tool results, lifecycle markers. The paths are returned from delegate_task so the parent, or you, can watch a child work instead of waiting blind for the consolidated summary.
+
+> **Note.** Logs live under <hermes_home>/cache/delegation/live/<delegation_id>/task-<n>.log. That directory is mounted read-only into Docker, Modal, and SSH backends, so the logs stay readable from any of them.
+
+```text
+tail -f ~/.hermes/cache/delegation/live/<delegation_id>/task-1.log
+```
+
+#### Stop: `/stop` — *verified in build*
+
+*kills, then interrupts*
+
+Registered as “Kill all running background processes”, and it does two things in order: process_registry.kill_all() for background processes, then interrupt_all() for delegations, reporting each count separately. Ctrl+C cancels the foreground turn instead.
+
+> **Note.** Read from _handle_stop_command in Hermes 0.19.0, which prints “Interrupted N background delegation(s)” after the process kill. So the same /stop the first table warns will not touch your foreground run is precisely the one that clears the children.
+
+#### Define: `delegate_task(model:)` *(model-invoked)* — *verified in build*
+
+*per call, not per file*
+
+The one tool here that is configured at the call site rather than in a file. There are no agent definition documents: a child inherits the parent's toolsets with the blocked set removed, and its system prompt is built from the delegated goal plus whatever context was passed. What the dispatch itself can set is the child's model, its name, its context, and whether it runs in the background.
+
+> **Note.** Parameters read from tools/delegate_tool.py in Hermes 0.19.0: model, name, context, and background. Setting model per dispatch is how you keep children cheap without a config file.
+
+### OpenCode `1.18.5`
+
+#### Spawn: `Task tool` *(model-invoked)* — *verified in build*
+
+*subagent_type*
+
+Model-invoked through the Task tool with a subagent_type naming which agent to run.
+
+> **Trap.** A newly created subagent does not automatically see your current context. Whatever it needs has to be in the prompt.
+
+#### Concurrency: no native support
+
+*no such setting*
+
+Alone among the five, OpenCode gives you no cap to set. An agent definition takes description, disable, mode, model, permission, prompt, and tools, and none of those bounds how many run at once.
+
+> **Note.** The agent config schema in 1.18.5 has no concurrency field, and the only “parallel” and “concurrency” strings in the binary belong to its Effect runtime internals or to a websearch provider named Parallel. If you need a ceiling here, there is nothing to set.
+
+#### Roster: `→ / ←` — *verified in build*
+
+*cycle child sessions*
+
+Subagent work opens as child sessions hanging off the parent, so the roster of running work is navigational rather than a list: right goes to the next child, left to the previous, Ctrl+X then Down jumps to the first, and quick-switch slots hold the ones you pin. Ctrl+X then A lists agents and Ctrl+X then L lists all sessions, but those are pickers over what exists rather than a view of what is running now.
+
+> **Note.** From the 1.18.5 keymap, where the leader defaults to ctrl+x: session_child_cycle, session_child_cycle_reverse, session_child_first, session_parent, agent_list, and session_list.
+
+#### Inspect: `↑` — *verified in build*
+
+*and back down again*
+
+Up goes to the parent session, and cycling back down enters a child to read its work in full. Unlike the tools that hand back only a summary, the child transcript is a session you can open and scroll.
+
+> **Note.** From the 1.18.5 keymap: session_child_cycle, session_child_cycle_reverse, session_child_first, and session_parent, described there as “Go to previous child session” and “Go to parent session”.
+
+#### Stop: `Esc`
+
+*one press*
+
+Esc interrupts the active session. Enter the child first if the child is what you mean to stop.
+
+#### Define: `opencode agent create`
+
+*· agent list*
+
+opencode agent create scaffolds one and opencode agent list shows them. Each carries a mode of primary, subagent, or all, which decides whether it can be chosen as a main agent, delegated to, or both.
+
+### OpenClaw `2026.7.1-2`
+
+#### Spawn: `sessions_spawn` *(model-invoked)*
+
+*non-blocking*
+
+Model-invoked and non-blocking: it returns a run id immediately and the child announces its result back to the requester when it finishes. An agent that needs the result calls sessions_yield, which ends the current turn so the completion arrives as the next model-visible message. Each child runs in its own session and is tracked as a background task.
+
+> **Note.** Completion is push-based by design. Children do not get session or message tools by default, so a child returns plain text to its parent and never speaks to the user directly.
+
+#### Concurrency: `agents.defaults.subagents.maxConcurrent`
+
+*default 8*
+
+The richest set of limits of the five. maxConcurrent is the global lane cap at 8. maxChildrenPerAgent caps active children per session at 5, adjustable from 1 to 20. maxSpawnDepth allows orchestrator patterns, defaulting to 1 and going to 5, and a depth-2 worker is always denied the ability to spawn further. runTimeoutSeconds bounds each run, defaulting to 900.
+
+#### Roster: `/subagents list`
+
+*also /agents · /focus*
+
+/subagents inspects runs for the current session. /agents and /focus <label> work on channels with persistent thread bindings, letting you bind the conversation to one child and back out again with /unfocus.
+
+#### Inspect: `/subagents log`
+
+*· info · transcript path*
+
+/subagents log <id|#> [limit] [tools] prints recent turns for a run, including tool calls only if you add the tools token. /subagents info <id|#> gives status, timestamps, session id, and the transcript path on disk for the raw full record.
+
+> **Trap.** Do not poll it. Completion is push-based, and the bundled documentation says explicitly not to loop on /subagents list or sessions_list waiting for a child to finish; check on demand only when debugging.
+
+#### Stop: `/stop`
+
+*cascades to children*
+
+/stop in the main chat stops all depth-1 agents and cascades to their depth-2 children. Stopping an orchestrator stops the workers underneath it.
+
+#### Define: `agents.defaults.subagents.model`
+
+*per-agent overrides*
+
+Set a cheaper model for children while the main agent stays on a better one, globally or per agent in the agents list. delegationMode nudges an agent toward delegating rather than doing the work itself.
+
+```text
+agents.defaults.subagents = {
+  delegationMode: "prefer",
+  maxConcurrent: 4,
+}
+```
+
+## Sources
+
+**Claude Code**
+
+- [Interrupt and steer](https://code.claude.com/docs/en/how-claude-code-works#interrupt-and-steer)
+- [Commands reference](https://code.claude.com/docs/en/commands)
+- [Goals](https://code.claude.com/docs/en/goal)
+- [Scheduled tasks and /loop](https://code.claude.com/docs/en/scheduled-tasks)
+- [Keyboard shortcuts](https://code.claude.com/docs/en/keybindings)
+- [Subagents](https://code.claude.com/docs/en/sub-agents)
+
+**Codex**
+
+- [Developer commands and interactive shortcuts](https://learn.chatgpt.com/docs/developer-commands?surface=cli)
+
+**Hermes**
+
+- [Slash commands reference](https://hermes-agent.nousresearch.com/docs/reference/slash-commands)
+- [Persistent goals](https://hermes-agent.nousresearch.com/docs/user-guide/features/goals)
+- [Scheduled tasks](https://hermes-agent.nousresearch.com/docs/user-guide/features/cron)
+
+**OpenCode**
+
+- [TUI commands](https://opencode.ai/docs/tui/)
+- [Keybindings](https://opencode.ai/docs/keybinds/)
+- [Source at v1.18.5](https://github.com/anomalyco/opencode/tree/v1.18.5)
+
+**OpenClaw**
+
+- [Command queue](https://docs.openclaw.ai/queue)
+- [Slash commands](https://docs.openclaw.ai/tools/slash-commands)
+- [Steering](https://docs.openclaw.ai/tools/steer)
+- [Goals in newer releases](https://docs.openclaw.ai/tools/goal)
+- [Cron and scheduled tasks](https://docs.openclaw.ai/cron)
+- [Compaction](https://docs.openclaw.ai/concepts/compaction)
+- [Sub-agents](https://docs.openclaw.ai/tools/subagents)

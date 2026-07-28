@@ -10,7 +10,11 @@ set -euo pipefail
 
 HOST="${DEPLOY_HOST:?Set DEPLOY_HOST to your SSH deployment host}"
 REMOTE_DIR="${DEPLOY_DIR:?Set DEPLOY_DIR to the destination directory}"
+BACKUP_DIR="${DEPLOY_BACKUP_DIR:-\$HOME/agent-card-backups}"
 URL="${DEPLOY_URL:-https://mauv.is/agent/}"
+
+# Only these reach the public server. The generator, this script, and the
+# generated markdown stay local on purpose.
 FILES=(index.html agent-control-og.png)
 
 DRY_RUN=0
@@ -44,11 +48,13 @@ if (( DRY_RUN )); then
   exit 0
 fi
 
-# ── backup, matching the .before-* convention already in the docroot ─────
+# ── backup OUTSIDE the docroot ───────────────────────────────────────────
+# Anything sitting next to index.html is served: a backup in the docroot is
+# a public copy of a superseded page. Keep them in $HOME instead.
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
-say "backing up remote index.html → index.html.before-deploy-$STAMP"
+say "backing up remote index.html → $BACKUP_DIR/index-$STAMP.html"
 ssh -o BatchMode=yes "$HOST" \
-  "cd '$REMOTE_DIR' && { [ -f index.html ] && cp -p index.html 'index.html.before-deploy-$STAMP'; } || true"
+  "mkdir -p '$BACKUP_DIR' && { [ -f '$REMOTE_DIR/index.html' ] && cp -p '$REMOTE_DIR/index.html' '$BACKUP_DIR/index-$STAMP.html'; } || true"
 
 # ── upload ───────────────────────────────────────────────────────────────
 say "uploading to $HOST:$REMOTE_DIR"
