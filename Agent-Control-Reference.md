@@ -13,13 +13,14 @@ before trusting a gesture.
 | Claude Code | `2.1.220` |
 | Codex | `0.145.0` |
 | Hermes | `0.19.0` |
+| Pi | `0.84.2` |
 | Grok Build | `1.0.4` |
 | OpenCode | `1.18.5` |
 | OpenClaw | `2026.7.1-2` |
 
 ## What Enter actually does
 
-Press Enter while the agent is working: four of the six steer the run in
+Press Enter while the agent is working: five of the seven steer the run in
 flight, Grok Build queues a follow-up, and Hermes aborts it. Those differences
 are why this table exists.
 
@@ -28,6 +29,7 @@ are why this table exists.
 | **Claude Code** | `Esc` | — | `Enter` | `/goal` | `/loop 5m` | `/compact` | [No](https://github.com/anthropics/claude-code/blob/main/LICENSE.md) · Proprietary |
 | **Codex** | `Esc` | `Tab` | `Enter` | `/goal` | — | `/compact` | [Yes](https://github.com/openai/codex) · Apache-2.0 |
 | **Hermes** | `Enter` | `/queue` | `/steer` | `/goal` | — | `/compress` | [Yes](https://github.com/NousResearch/hermes-agent) · MIT |
+| **Pi** | `Esc` | `Alt+Enter` | `Enter` | — | — | `/compact` | [Yes](https://github.com/earendil-works/pi) · MIT |
 | **Grok Build** | `Ctrl+Enter` | `Enter` | `follow_up_behavior = "steer"` | `/goal` | `/loop 5m` | `/compact` | [Yes](https://github.com/xai-org/grok-build) · Apache-2.0 |
 | **OpenCode** | `Esc` | — | `Enter` | — | — | `/compact` | [Yes](https://github.com/anomalyco/opencode) · MIT |
 | **OpenClaw** | `/queue interrupt` | `/queue followup` | `/steer` | `/goal` | — | `/compact` | [Yes](https://github.com/openclaw/openclaw) · MIT |
@@ -220,6 +222,56 @@ The canonical command is /compress. /compress <focus> preserves a topic. /compre
 /compress here 2
 ```
 
+### Pi `0.84.2`
+
+#### Cancel & override: `Esc` — *verified in build*
+
+*aborts · restores queued drafts*
+
+Press Escape during an active run. Pi aborts it and restores any queued steering or follow-up messages to the editor, where you can edit and resubmit them.
+
+> **Trap.** Once the run is no longer active, a second Escape opens /tree by default. That is session navigation, not a second-stage interrupt.
+
+> **Note.** Verified against Pi 0.84.2 and its bundled message-queue and keybinding guides.
+
+#### Queue: `Alt+Enter` — *verified in build*
+
+*follow-up after all work*
+
+While Pi is working, type a message and press Alt+Enter. Pi holds it as a follow-up until the agent finishes all current work. Alt+Up pulls queued messages back into the editor. followUpMode defaults to one-at-a-time; set it to all to deliver every queued follow-up together.
+
+> **Trap.** Windows Terminal reserves Alt+Enter for fullscreen by default. Remap that terminal shortcut before relying on Pi's follow-up key.
+
+#### Steer: `Enter` — *verified in build*
+
+*after current tool calls*
+
+Submit while Pi is working. It queues a steering message and delivers it after the current assistant turn finishes executing its tool calls, before the next model step. steeringMode defaults to one-at-a-time and can be changed to all.
+
+#### Goal: no native support — *verified in build*
+
+*extension or plan-file workflow*
+
+No native /goal. Pi deliberately keeps plans and persistent orchestration out of core; use a file such as TODO.md, write an extension, or install a Pi package.
+
+> **Note.** The 0.84.2 core command list has no /goal, and its philosophy explicitly omits plan mode and built-in to-dos.
+
+#### Loop: no native support — *verified in build*
+
+*tmux, extension, or scheduler*
+
+No native /loop and no background-bash manager. Pi recommends tmux for visible long-running work; use an extension or external scheduler for recurring prompts.
+
+#### Compact: `/compact` — *verified in build*
+
+*takes instructions · automatic by default*
+
+/compact accepts optional instructions. Automatic compaction is enabled by default and runs proactively near the context limit or after an overflow, then retries. The full JSONL history remains on disk and /tree can revisit it.
+
+```text
+/compact preserve decisions, test results, and unfinished work
+```
+
 ### Grok Build `1.0.4`
 
 #### Cancel & override: `Ctrl+Enter` — *verified in build*
@@ -398,15 +450,17 @@ openclaw cron add \
 
 ## When it hands the work to someone else
 
-All six spawn subagents, and all six spawn them the same way: the model
-decides. None gives you a command to start one. What separates them is whether
-you can watch a child work, or only read what it chose to report when done.
+Six of the seven ship subagents, and those six spawn them the same way: the
+model decides. Pi deliberately leaves subagents to extensions. What separates
+the tools is whether you can watch a child work, or only read what it chose to
+report when done.
 
 | Agent | Spawn | Concurrency | Roster | Inspect | Stop | Define | Open source? |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Claude Code** | `Task tool` | `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` | `/tasks` | `/tasks` | `/tasks` | `.claude/agents/*.md` | [No](https://github.com/anthropics/claude-code/blob/main/LICENSE.md) · Proprietary |
 | **Codex** | `spawn_agent` | `multi_agent.max_concurrent_subagents` | `/agent` | `/agent` | `close_agent` | `default_subagent_model` | [Yes](https://github.com/openai/codex) · Apache-2.0 |
 | **Hermes** | `delegate_task` | `delegation.max_concurrent_children` | `/agents` | `tail -f` | `/stop` | `delegate_task(model:)` | [Yes](https://github.com/NousResearch/hermes-agent) · MIT |
+| **Pi** | — | — | — | `Ctrl+O` | `Ctrl+C` | `.pi/agents/*.md` | [Yes](https://github.com/earendil-works/pi) · MIT |
 | **Grok Build** | `spawn_subagent` | `subagents.max_concurrent` | `/tasks` | `Enter` | `x` | `.grok/agents/*.md` | [Yes](https://github.com/xai-org/grok-build) · Apache-2.0 |
 | **OpenCode** | `Task tool` | — | `→ / ←` | `↑` | `Esc` | `opencode agent create` | [Yes](https://github.com/anomalyco/opencode) · MIT |
 | **OpenClaw** | `sessions_spawn` | `agents.defaults.subagents.maxConcurrent` | `/subagents list` | `/subagents log` | `/stop` | `agents.defaults.subagents.model` | [Yes](https://github.com/openclaw/openclaw) · MIT |
@@ -568,6 +622,52 @@ Registered as “Kill all running background processes”, and it does two thing
 The one tool here that is configured at the call site rather than in a file. There are no agent definition documents: a child inherits the parent's toolsets with the blocked set removed, and its system prompt is built from the delegated goal plus whatever context was passed. What the dispatch itself can set is the child's model, its name, its context, and whether it runs in the background.
 
 > **Note.** Parameters read from tools/delegate_tool.py in Hermes 0.19.0: model, name, context, and background. Setting model per dispatch is how you keep children cheap without a config file.
+
+### Pi `0.84.2`
+
+#### Spawn: no native support — *verified in build*
+
+*bundled example extension*
+
+Pi deliberately ships without subagents. Its bundled example extension adds a model-invoked subagent tool that launches every child as a separate Pi process with an isolated context. It supports one child, parallel tasks, and sequential chains.
+
+> **Trap.** This is an example extension, not an installed core feature. Load, copy, or package it before expecting the model to delegate.
+
+#### Concurrency: no native support — *verified in build*
+
+*extension-defined · example runs 4*
+
+Core has no subagent scheduler or cap. The bundled example accepts up to eight parallel tasks and runs four child processes concurrently; another extension can choose entirely different limits.
+
+> **Note.** Read from the subagent example bundled with Pi 0.84.2.
+
+#### Roster: no native support — *verified in build*
+
+*example streams inside its tool call*
+
+Core has no subagent roster. The bundled example keeps children inside one parent tool call and streams each task's running, done, or failed state plus usage instead of exposing a session-wide task view.
+
+#### Inspect: `Ctrl+O` — *verified in build*
+
+*bundled example extension*
+
+The example streams child progress into its tool result. Ctrl+O expands it to show the full delegated task, tool calls, final output, and per-task usage; collapsed view shows recent activity and aggregate progress.
+
+> **Trap.** Ctrl+O is Pi's general tool-output expander. It becomes a subagent inspector only when an extension renders children inside a tool call.
+
+#### Stop: `Ctrl+C` — *verified in build*
+
+*bundled example extension*
+
+The example propagates an abort to its child Pi processes and kills them. Core has no child lifecycle command because it has no native children.
+
+#### Define: `.pi/agents/*.md` — *verified in build*
+
+*example extension · user definitions in ~/.pi/agent/agents*
+
+The bundled example discovers Markdown definitions with YAML frontmatter for name, description, tools, and model, followed by the system prompt. User agents always load from ~/.pi/agent/agents; project agents require the extension's project or both scope.
+
+> **Trap.** Project agent files are repository-controlled prompts with tool access. The example asks for confirmation before using them unless that safeguard is disabled.
 
 ### Grok Build `1.0.4`
 
@@ -740,6 +840,13 @@ agents.defaults.subagents = {
 - [Persistent goals](https://hermes-agent.nousresearch.com/docs/user-guide/features/goals)
 - [Scheduled tasks](https://hermes-agent.nousresearch.com/docs/user-guide/features/cron)
 - [Source code (MIT)](https://github.com/NousResearch/hermes-agent)
+
+**Pi**
+
+- [Documentation](https://pi.dev/docs/latest)
+- [Message queue and keyboard behavior](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/README.md#message-queue)
+- [Bundled subagent example](https://github.com/earendil-works/pi/tree/main/packages/coding-agent/examples/extensions/subagent)
+- [Source code (MIT)](https://github.com/earendil-works/pi)
 
 **Grok Build**
 

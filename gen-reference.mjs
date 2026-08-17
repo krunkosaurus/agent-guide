@@ -90,13 +90,13 @@ function section(title, intro, ops, agents) {
 
 section(
   "What Enter actually does",
-  "Press Enter while the agent is working: four of the six steer the run in\nflight, Grok Build queues a follow-up, and Hermes aborts it. Those differences\nare why this table exists.",
+  "Press Enter while the agent is working: five of the seven steer the run in\nflight, Grok Build queues a follow-up, and Hermes aborts it. Those differences\nare why this table exists.",
   OPS, AGENTS
 );
 
 section(
   "When it hands the work to someone else",
-  "All six spawn subagents, and all six spawn them the same way: the model\ndecides. None gives you a command to start one. What separates them is whether\nyou can watch a child work, or only read what it chose to report when done.",
+  "Six of the seven ship subagents, and those six spawn them the same way: the\nmodel decides. Pi deliberately leaves subagents to extensions. What separates\nthe tools is whether you can watch a child work, or only read what it chose to\nreport when done.",
   FLEET_OPS, FLEET
 );
 

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Agent control — reference card</title>
-<meta name="description" content="A verified reference for interrupting, queuing, steering, goals, loops, compaction, subagents, and open-source status across six command-line AI agents.">
+<meta name="description" content="A verified reference for interrupting, queuing, steering, goals, loops, compaction, subagents, and open-source status across seven command-line AI agents.">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#D9DCD4">
 <link rel="canonical" href="https://mauv.is/agent/">
@@ -14,19 +14,19 @@
 <meta property="og:site_name" content="mauv.is">
 <meta property="og:url" content="https://mauv.is/agent/">
 <meta property="og:title" content="Agent Control — What Enter Actually Does">
-<meta property="og:description" content="Press Enter mid-run: four steer, Grok Build queues, and Hermes aborts. A verified control, subagent, and open-source reference for six command-line AI agents.">
-<meta property="og:image" content="https://mauv.is/agent/agent-control-og-6.png">
-<meta property="og:image:secure_url" content="https://mauv.is/agent/agent-control-og-6.png">
+<meta property="og:description" content="Press Enter mid-run: five steer, Grok Build queues, and Hermes aborts. A verified control, subagent, and open-source reference for seven command-line AI agents.">
+<meta property="og:image" content="https://mauv.is/agent/agent-control-og-7.png">
+<meta property="og:image:secure_url" content="https://mauv.is/agent/agent-control-og-7.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Agent Control reference card showing one Enter key connected to six terminal outcomes.">
+<meta property="og:image:alt" content="Agent Control reference card showing one Enter key connected to seven terminal outcomes.">
 
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Agent Control — What Enter Actually Does">
-<meta name="twitter:description" content="A verified control, subagent, and open-source reference for six command-line AI agents.">
-<meta name="twitter:image" content="https://mauv.is/agent/agent-control-og-6.png">
-<meta name="twitter:image:alt" content="Agent Control reference card showing one Enter key connected to six terminal outcomes.">
+<meta name="twitter:description" content="A verified control, subagent, and open-source reference for seven command-line AI agents.">
+<meta name="twitter:image" content="https://mauv.is/agent/agent-control-og-7.png">
+<meta name="twitter:image:alt" content="Agent Control reference card showing one Enter key connected to seven terminal outcomes.">
 <style>
 /* ─────────────────────────────────────────────────────────────
    Agent control reference card
@@ -125,7 +125,7 @@ h1{
 }
 .deck strong{ color:var(--ink); font-weight:600; }
 
-/* ── hero: one key, six meanings ───────────────────────────── */
+/* ── hero: one key, seven meanings ─────────────────────────── */
 
 .thesis{
   margin:clamp(2.5rem,6vw,4.5rem) 0 0;
@@ -165,7 +165,7 @@ h1{
 
 .branches{
   display:grid;
-  grid-template-columns:repeat(6,1fr);
+  grid-template-columns:repeat(7,1fr);
   gap:.5rem;
   width:min(100%, 62rem);
   margin:0 auto;
@@ -191,6 +191,7 @@ h1{
 .branch:nth-child(4){ animation-delay:1.07s }
 .branch:nth-child(5){ animation-delay:1.14s }
 .branch:nth-child(6){ animation-delay:1.21s }
+.branch:nth-child(7){ animation-delay:1.28s }
 
 .branch .who{
   font-family:var(--f-label);
@@ -1140,7 +1141,7 @@ footer{
   </div>
   <h1>Agent<br>control</h1>
   <p class="deck">
-    Six ways to take hold of a run that is already moving, across six command-line
+    Six ways to take hold of a run that is already moving, across seven command-line
     agents. The gestures are <strong>not interchangeable</strong> — the same key
     means different things in different tools.
   </p>
@@ -1159,13 +1160,14 @@ footer{
     <div class="branch is-steer"><span class="who">Claude Code</span><span class="what">steers the run</span></div>
     <div class="branch is-steer"><span class="who">Codex</span><span class="what">steers the run</span></div>
     <div class="branch is-stop"><span class="who">Hermes</span><span class="what">interrupts the run</span></div>
+    <div class="branch is-steer"><span class="who">Pi</span><span class="what">steers the run</span></div>
     <div class="branch is-queue"><span class="who">Grok Build</span><span class="what">queues a follow-up</span></div>
     <div class="branch is-steer"><span class="who">OpenCode</span><span class="what">steers the run</span></div>
     <div class="branch is-steer"><span class="who">OpenClaw</span><span class="what">steers the run</span></div>
   </div>
 
   <p class="thesis-foot">
-    Four of the six steer. Grok Build queues a separate follow-up turn by default;
+    Five of the seven steer. Grok Build queues a separate follow-up turn by default;
     Hermes interrupts the active run. OpenClaw used to queue too, but changed its
     shipped default to steering in later releases. That is why this card exists.
   </p>
@@ -1213,10 +1215,10 @@ footer{
 <section class="second" aria-labelledby="fleet-h">
   <h2 class="second-h" id="fleet-h">When it hands the work to someone else</h2>
   <p class="second-deck">
-    All six spawn subagents, and all six spawn them the same way: <strong>the model
-    decides</strong>. None of them gives you a command to start one. What separates them is
-    what happens next — whether you can watch a child work, or only read what it
-    chose to tell you when it was done.
+    Six of the seven ship subagents, and those six spawn them the same way:
+    <strong>the model decides</strong>. Pi deliberately leaves subagents to extensions.
+    What separates the tools is what happens next — whether you can watch a child
+    work, or only read what it chose to tell you when it was done.
   </p>
 </section>
 
@@ -1232,7 +1234,7 @@ footer{
   <div class="foot-grid">
     <div>
       <h2>Before you rely on this</h2>
-      <p>Compaction is lossy summarization. All six tools may drop low-priority
+      <p>Compaction is lossy summarization. All seven tools may drop low-priority
       history when they compact. Put durable repository rules in
       <code>AGENTS.md</code>, <code>CLAUDE.md</code>, or the tool's equivalent
       rather than trusting chat history to survive.</p>
@@ -1285,6 +1287,7 @@ const CODEBASES = {
   "Claude Code": { open:false, license:"Proprietary", href:"https://github.com/anthropics/claude-code/blob/main/LICENSE.md" },
   "Codex":       { open:true,  license:"Apache-2.0", href:"https://github.com/openai/codex" },
   "Hermes":      { open:true,  license:"MIT",        href:"https://github.com/NousResearch/hermes-agent" },
+  "Pi":          { open:true,  license:"MIT",        href:"https://github.com/earendil-works/pi" },
   "Grok Build":  { open:true,  license:"Apache-2.0", href:"https://github.com/xai-org/grok-build" },
   "OpenCode":    { open:true,  license:"MIT",        href:"https://github.com/anomalyco/opencode" },
   "OpenClaw":    { open:true,  license:"MIT",        href:"https://github.com/openclaw/openclaw" }
@@ -1358,6 +1361,28 @@ const AGENTS = [
         d:"The canonical command is /compress. /compress <focus> preserves a topic. /compress here 2 keeps the newest two exchanges verbatim.",
         n:"Hermes 0.19.0 also accepted /compact as an alias, and accepted a --preview option. Neither appears clearly in the public command reference.",
         x:"/compress here 2" }
+    ]
+  },
+  {
+    name:"Pi", ver:"0.84.2", id:"pi",
+    cells:[
+      { t:"key", g:"Esc", sub:"aborts · restores queued drafts", v:"local",
+        d:"Press Escape during an active run. Pi aborts it and restores any queued steering or follow-up messages to the editor, where you can edit and resubmit them.",
+        w:"Once the run is no longer active, a second Escape opens /tree by default. That is session navigation, not a second-stage interrupt.",
+        n:"Verified against Pi 0.84.2 and its bundled message-queue and keybinding guides." },
+      { t:"key", g:"Alt+Enter", sub:"follow-up after all work", v:"local",
+        d:"While Pi is working, type a message and press Alt+Enter. Pi holds it as a follow-up until the agent finishes all current work. Alt+Up pulls queued messages back into the editor. followUpMode defaults to one-at-a-time; set it to all to deliver every queued follow-up together.",
+        w:"Windows Terminal reserves Alt+Enter for fullscreen by default. Remap that terminal shortcut before relying on Pi's follow-up key." },
+      { t:"key", g:"Enter", sub:"after current tool calls", v:"local",
+        d:"Submit while Pi is working. It queues a steering message and delivers it after the current assistant turn finishes executing its tool calls, before the next model step. steeringMode defaults to one-at-a-time and can be changed to all." },
+      { t:"none", sub:"extension or plan-file workflow", v:"local",
+        d:"No native /goal. Pi deliberately keeps plans and persistent orchestration out of core; use a file such as TODO.md, write an extension, or install a Pi package.",
+        n:"The 0.84.2 core command list has no /goal, and its philosophy explicitly omits plan mode and built-in to-dos." },
+      { t:"none", sub:"tmux, extension, or scheduler", v:"local",
+        d:"No native /loop and no background-bash manager. Pi recommends tmux for visible long-running work; use an extension or external scheduler for recurring prompts." },
+      { t:"cmd", g:"/compact", sub:"takes instructions · automatic by default", v:"local",
+        d:"/compact accepts optional instructions. Automatic compaction is enabled by default and runs proactively near the context limit or after an overflow, then retries. The full JSONL history remains on disk and /tree can revisit it.",
+        x:"/compact preserve decisions, test results, and unfinished work" }
     ]
   },
   {
@@ -1451,6 +1476,11 @@ const SOURCES = [
     ["Persistent goals","https://hermes-agent.nousresearch.com/docs/user-guide/features/goals"],
     ["Scheduled tasks","https://hermes-agent.nousresearch.com/docs/user-guide/features/cron"],
     ["Source code (MIT)","https://github.com/NousResearch/hermes-agent"] ] },
+  { agent:"Pi", links:[
+    ["Documentation","https://pi.dev/docs/latest"],
+    ["Message queue and keyboard behavior","https://github.com/earendil-works/pi/blob/main/packages/coding-agent/README.md#message-queue"],
+    ["Bundled subagent example","https://github.com/earendil-works/pi/tree/main/packages/coding-agent/examples/extensions/subagent"],
+    ["Source code (MIT)","https://github.com/earendil-works/pi"] ] },
   { agent:"Grok Build", links:[
     ["Keyboard shortcuts","https://docs.x.ai/build/keyboard-shortcuts"],
     ["Modes and commands","https://docs.x.ai/build/modes-and-commands"],
@@ -1472,9 +1502,9 @@ const SOURCES = [
 ];
 
 /* ═══════════════════════════════════════════════════════════════
-   TABLE TWO — subagents. Same six tools, same cell grammar.
-   The through-line: every one of them spawns on the model's
-   judgement, and they diverge on whether you can watch it happen.
+   TABLE TWO — subagents. Same seven tools, same cell grammar.
+   Six spawn on the model's judgement; Pi leaves the capability
+   to extensions. They diverge on whether you can watch it happen.
    ═══════════════════════════════════════════════════════════════ */
 
 const FLEET_OPS = [
@@ -1552,6 +1582,27 @@ const FLEET = [
       { t:"auto", g:"delegate_task(model:)", sub:"per call, not per file", v:"local",
         d:"The one tool here that is configured at the call site rather than in a file. There are no agent definition documents: a child inherits the parent's toolsets with the blocked set removed, and its system prompt is built from the delegated goal plus whatever context was passed. What the dispatch itself can set is the child's model, its name, its context, and whether it runs in the background.",
         n:"Parameters read from tools/delegate_tool.py in Hermes 0.19.0: model, name, context, and background. Setting model per dispatch is how you keep children cheap without a config file." }
+    ]
+  },
+  {
+    name:"Pi", ver:"0.84.2", id:"fpi",
+    cells:[
+      { t:"none", sub:"bundled example extension", v:"local",
+        d:"Pi deliberately ships without subagents. Its bundled example extension adds a model-invoked subagent tool that launches every child as a separate Pi process with an isolated context. It supports one child, parallel tasks, and sequential chains.",
+        w:"This is an example extension, not an installed core feature. Load, copy, or package it before expecting the model to delegate." },
+      { t:"none", sub:"extension-defined · example runs 4", v:"local",
+        d:"Core has no subagent scheduler or cap. The bundled example accepts up to eight parallel tasks and runs four child processes concurrently; another extension can choose entirely different limits.",
+        n:"Read from the subagent example bundled with Pi 0.84.2." },
+      { t:"none", sub:"example streams inside its tool call", v:"local",
+        d:"Core has no subagent roster. The bundled example keeps children inside one parent tool call and streams each task's running, done, or failed state plus usage instead of exposing a session-wide task view." },
+      { t:"key", g:"Ctrl+O", sub:"bundled example extension", v:"local",
+        d:"The example streams child progress into its tool result. Ctrl+O expands it to show the full delegated task, tool calls, final output, and per-task usage; collapsed view shows recent activity and aggregate progress.",
+        w:"Ctrl+O is Pi's general tool-output expander. It becomes a subagent inspector only when an extension renders children inside a tool call." },
+      { t:"key", g:"Ctrl+C", sub:"bundled example extension", v:"local",
+        d:"The example propagates an abort to its child Pi processes and kills them. Core has no child lifecycle command because it has no native children." },
+      { t:"mode", g:".pi/agents/*.md", sub:"example extension · user definitions in ~/.pi/agent/agents", v:"local",
+        d:"The bundled example discovers Markdown definitions with YAML frontmatter for name, description, tools, and model, followed by the system prompt. User agents always load from ~/.pi/agent/agents; project agents require the extension's project or both scope.",
+        w:"Project agent files are repository-controlled prompts with tool access. The example asks for confirmation before using them unless that safeguard is disabled." }
     ]
   },
   {
