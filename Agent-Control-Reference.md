@@ -1,6 +1,6 @@
 # Agent control reference
 
-Verified 2026-07-28. Every cell read from a running build or a version-matched
+Verified 2026-08-17. Every cell read from a running build or a version-matched
 bundled doc. Each row is pinned to the version beside it — check your own build
 before trusting a gesture.
 
@@ -13,21 +13,24 @@ before trusting a gesture.
 | Claude Code | `2.1.220` |
 | Codex | `0.145.0` |
 | Hermes | `0.19.0` |
+| Grok Build | `1.0.4` |
 | OpenCode | `1.18.5` |
 | OpenClaw | `2026.7.1-2` |
 
 ## What Enter actually does
 
-Press Enter while the agent is working and four of the five steer the run in
-flight. Hermes aborts it. That difference is why this table exists.
+Press Enter while the agent is working: four of the six steer the run in
+flight, Grok Build queues a follow-up, and Hermes aborts it. Those differences
+are why this table exists.
 
-| Agent | Cancel & override | Queue | Steer | Goal | Loop | Compact |
-| --- | --- | --- | --- | --- | --- | --- |
-| **Claude Code** | `Esc` | — | `Enter` | `/goal` | `/loop 5m` | `/compact` |
-| **Codex** | `Esc` | `Tab` | `Enter` | `/goal` | — | `/compact` |
-| **Hermes** | `Enter` | `/queue` | `/steer` | `/goal` | — | `/compress` |
-| **OpenCode** | `Esc` | — | `Enter` | — | — | `/compact` |
-| **OpenClaw** | `/queue interrupt` | `/queue followup` | `/steer` | `/goal` | — | `/compact` |
+| Agent | Cancel & override | Queue | Steer | Goal | Loop | Compact | Open source? |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **Claude Code** | `Esc` | — | `Enter` | `/goal` | `/loop 5m` | `/compact` | [No](https://github.com/anthropics/claude-code/blob/main/LICENSE.md) · Proprietary |
+| **Codex** | `Esc` | `Tab` | `Enter` | `/goal` | — | `/compact` | [Yes](https://github.com/openai/codex) · Apache-2.0 |
+| **Hermes** | `Enter` | `/queue` | `/steer` | `/goal` | — | `/compress` | [Yes](https://github.com/NousResearch/hermes-agent) · MIT |
+| **Grok Build** | `Ctrl+Enter` | `Enter` | `follow_up_behavior = "steer"` | `/goal` | `/loop 5m` | `/compact` | [Yes](https://github.com/xai-org/grok-build) · Apache-2.0 |
+| **OpenCode** | `Esc` | — | `Enter` | — | — | `/compact` | [Yes](https://github.com/anomalyco/opencode) · MIT |
+| **OpenClaw** | `/queue interrupt` | `/queue followup` | `/steer` | `/goal` | — | `/compact` | [Yes](https://github.com/openclaw/openclaw) · MIT |
 
 - **Cancel & override** — Stop or redirect. Newest instructions win.
 - **Queue** — Saved for a separate turn after the run finishes.
@@ -35,6 +38,7 @@ flight. Hermes aborts it. That difference is why this table exists.
 - **Goal** — Keep starting turns until a condition is met.
 - **Loop** — Repeat a prompt on a timer or schedule.
 - **Compact** — Summarize old history to free context. Files untouched.
+- **Open source?** — Whether the shipped CLI codebase has an open-source license.
 
 ### Claude Code `2.1.220`
 
@@ -216,6 +220,69 @@ The canonical command is /compress. /compress <focus> preserves a topic. /compre
 /compress here 2
 ```
 
+### Grok Build `1.0.4`
+
+#### Cancel & override: `Ctrl+Enter` — *verified in build*
+
+*send now · Ctrl+I*
+
+Type the replacement and press Ctrl+Enter during an active turn. Grok cancels the current turn and runs that message next; background tasks, subagents, and the rest of the prompt queue keep running. Ctrl+I is the default alternate.
+
+> **Trap.** The primary shortcut depends on the terminal: Apple Terminal uses Ctrl+O, while VS Code, Cursor, Windsurf, and Zed use Ctrl+L. In fullscreen vim mode Esc does not cancel, so use Ctrl+C or send now.
+
+> **Note.** Read from the keyboard guide bundled in Grok 1.0.4. Esc also cancels in the default screen modes and preserves the draft, but send now is the single gesture that both cancels and submits the replacement.
+
+#### Queue: `Enter` — *verified in build*
+
+*the shipped default*
+
+While Grok is working, type a follow-up and press Enter. With [ui].follow_up_behavior = "queue", the default, it becomes a separate turn after the current one finishes. /queue lists waiting prompts and Ctrl+; opens the queue pane. Press Enter again on the now-empty composer to cancel the current turn and send the top queued prompt immediately.
+
+> **Trap.** If Grok is blocked waiting on background work or a subagent, a new Enter submission is delivered immediately instead of waiting; the TUI shows that exception in its status hint.
+
+> **Note.** Read from the follow-up behavior guide bundled in Grok 1.0.4.
+
+#### Steer: `follow_up_behavior = "steer"` — *verified in build*
+
+*then use Enter*
+
+Set [ui].follow_up_behavior to "steer", or choose Steer in Settings. Mid-run Enter still creates a visible queue row, but Grok injects it at the next tool or model safe gap instead of waiting for a new turn.
+
+```text
+[ui]
+follow_up_behavior = "steer"
+```
+
+#### Goal: `/goal` — *verified in build*
+
+*status · pause · resume · clear*
+
+/goal <objective> starts an autonomous goal that keeps working across rounds. status, pause, resume, and clear manage it; --budget <tokens> adds a token cap. Grok marks it complete only after an independent evidence review accepts the claim; otherwise it stays active or pauses with concrete gaps.
+
+```text
+/goal Get the test suite green without changing the public API
+```
+
+#### Loop: `/loop 5m` — *verified in build*
+
+*fires now, then repeats*
+
+/loop [interval] <prompt> creates a recurring task. Intervals accept seconds with a 60-second minimum, minutes, hours, or days; the first run fires immediately, each later firing starts a new turn, and the task expires after seven days. It appears in /tasks and can be cancelled from the tasks pane.
+
+```text
+/loop 5m check whether the deployment has finished
+```
+
+#### Compact: `/compact` — *verified in build*
+
+*takes instructions · auto at 85%*
+
+/compact accepts an optional note describing what to retain. Grok also compacts automatically when context reaches 85 percent by default.
+
+```text
+/compact retain decisions, test results, and unfinished work
+```
+
 ### OpenCode `1.18.5`
 
 #### Cancel & override: `Esc` — *verified in build*
@@ -331,17 +398,18 @@ openclaw cron add \
 
 ## When it hands the work to someone else
 
-All five spawn subagents, and all five spawn them the same way: the model
+All six spawn subagents, and all six spawn them the same way: the model
 decides. None gives you a command to start one. What separates them is whether
 you can watch a child work, or only read what it chose to report when done.
 
-| Agent | Spawn | Concurrency | Roster | Inspect | Stop | Define |
-| --- | --- | --- | --- | --- | --- | --- |
-| **Claude Code** | `Task tool` | `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` | `/tasks` | `/tasks` | `/tasks` | `.claude/agents/*.md` |
-| **Codex** | `spawn_agent` | `multi_agent.max_concurrent_subagents` | `/agent` | `/agent` | `close_agent` | `default_subagent_model` |
-| **Hermes** | `delegate_task` | `delegation.max_concurrent_children` | `/agents` | `tail -f` | `/stop` | `delegate_task(model:)` |
-| **OpenCode** | `Task tool` | — | `→ / ←` | `↑` | `Esc` | `opencode agent create` |
-| **OpenClaw** | `sessions_spawn` | `agents.defaults.subagents.maxConcurrent` | `/subagents list` | `/subagents log` | `/stop` | `agents.defaults.subagents.model` |
+| Agent | Spawn | Concurrency | Roster | Inspect | Stop | Define | Open source? |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **Claude Code** | `Task tool` | `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` | `/tasks` | `/tasks` | `/tasks` | `.claude/agents/*.md` | [No](https://github.com/anthropics/claude-code/blob/main/LICENSE.md) · Proprietary |
+| **Codex** | `spawn_agent` | `multi_agent.max_concurrent_subagents` | `/agent` | `/agent` | `close_agent` | `default_subagent_model` | [Yes](https://github.com/openai/codex) · Apache-2.0 |
+| **Hermes** | `delegate_task` | `delegation.max_concurrent_children` | `/agents` | `tail -f` | `/stop` | `delegate_task(model:)` | [Yes](https://github.com/NousResearch/hermes-agent) · MIT |
+| **Grok Build** | `spawn_subagent` | `subagents.max_concurrent` | `/tasks` | `Enter` | `x` | `.grok/agents/*.md` | [Yes](https://github.com/xai-org/grok-build) · Apache-2.0 |
+| **OpenCode** | `Task tool` | — | `→ / ←` | `↑` | `Esc` | `opencode agent create` | [Yes](https://github.com/anomalyco/opencode) · MIT |
+| **OpenClaw** | `sessions_spawn` | `agents.defaults.subagents.maxConcurrent` | `/subagents list` | `/subagents log` | `/stop` | `agents.defaults.subagents.model` | [Yes](https://github.com/openclaw/openclaw) · MIT |
 
 - **Spawn** — What starts a subagent, and whether you get a say.
 - **Concurrency** — The cap on how many run at once, and where it is set.
@@ -349,6 +417,7 @@ you can watch a child work, or only read what it chose to report when done.
 - **Inspect** — Watch or read what a subagent actually did.
 - **Stop** — Halt one, or all of them.
 - **Define** — Give a subagent its model, tools, and identity.
+- **Open source?** — Whether the shipped CLI codebase has an open-source license.
 
 ### Claude Code `2.1.220`
 
@@ -364,7 +433,7 @@ There is no spawn command to type. Claude calls the Task tool on its own when th
 
 *defaults to 20*
 
-Concurrency is an environment variable, not a setting in the app, and the ceiling is far higher than the other four: 20 at once, against a session total of 200. CLAUDE_CODE_MAX_SUBAGENTS_PER_SESSION sets that total and CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH caps nesting.
+Concurrency is an environment variable, not a setting in the app: 20 at once, against a session total of 200. CLAUDE_CODE_MAX_SUBAGENTS_PER_SESSION sets that total and CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH caps nesting.
 
 > **Note.** In 2.1.220 the two constants resolve to 20 and 200. The build refuses the overflow in its own words: “You can run N subagents at once. Do not retry. If the user wants more concurrent subagents, ask them to increase CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS.”
 
@@ -410,7 +479,7 @@ Model-invoked, with no user-facing spawn command. The tool description carried i
 
 *the feature ships on*
 
-Config sets the cap, nested under a multi_agent block with its own enabled flag. job_max_runtime_seconds bounds how long one may run. Codex is the only one of the five that will tell you its own state: codex features list prints all 96 flags with stage and effective value.
+Config sets the cap, nested under a multi_agent block with its own enabled flag. job_max_runtime_seconds bounds how long one may run. Codex will also tell you its own feature state: codex features list prints all 96 flags with stage and effective value.
 
 > **Note.** That listing reports multi_agent as stable and true, so sub-agents are on without opting in. multi_agent_v2 exists but ships false, and multi_agent_mode and enable_fanout are both removed. The build's config example reads multi_agent: { "enabled": true, "max_concurrent_subagents": 3 }; treat that 3 as illustrative rather than a proven default.
 
@@ -468,7 +537,7 @@ Config first, then the DELEGATION_MAX_CONCURRENT_CHILDREN environment variable, 
 
 *alias /tasks · ends with idle*
 
-Registered as “Show active agents and running tasks”, and the most complete single answer of the five. It prints running processes with session id, uptime, and command; a count of recently finished ones; then background delegations with delegation id, status, and goal; and it closes by naming the agent's own state as running or idle.
+Registered as “Show active agents and running tasks”, and a particularly complete single answer. It prints running processes with session id, uptime, and command; a count of recently finished ones; then background delegations with delegation id, status, and goal; and it closes by naming the agent's own state as running or idle.
 
 > **Note.** Read from the command registry and _handle_agents_command in Hermes 0.19.0. Background delegations appear here only when dispatched with delegate_task(background=true); /background, aliased bg and btw, is what runs a prompt that way.
 
@@ -476,7 +545,7 @@ Registered as “Show active agents and running tasks”, and the most complete 
 
 *a live log per child*
 
-The most watchable of the five. Every dispatch pre-creates one append-only, human-readable log per child, written at dispatch time precisely so tail -f attaches immediately rather than waiting for output. Each line is one child event: assistant text, thinking, tool calls, tool results, lifecycle markers. The paths are returned from delegate_task so the parent, or you, can watch a child work instead of waiting blind for the consolidated summary.
+The logfile-first option. Every dispatch pre-creates one append-only, human-readable log per child, written at dispatch time precisely so tail -f attaches immediately rather than waiting for output. Each line is one child event: assistant text, thinking, tool calls, tool results, lifecycle markers. The paths are returned from delegate_task so the parent, or you, can watch a child work instead of waiting blind for the consolidated summary.
 
 > **Note.** Logs live under <hermes_home>/cache/delegation/live/<delegation_id>/task-<n>.log. That directory is mounted read-only into Docker, Modal, and SSH backends, so the logs stay readable from any of them.
 
@@ -500,6 +569,59 @@ The one tool here that is configured at the call site rather than in a file. The
 
 > **Note.** Parameters read from tools/delegate_tool.py in Hermes 0.19.0: model, name, context, and background. Setting model per dispatch is how you keep children cheap without a config file.
 
+### Grok Build `1.0.4`
+
+#### Spawn: `spawn_subagent` *(model-invoked)* — *verified in build*
+
+*model-invoked*
+
+There is no user-facing spawn command. Grok calls spawn_subagent when work can split cleanly; ask for a subagent or name a type to influence the choice. Each child gets its own context window, and the built-ins are general-purpose, explore, and plan. A child can run inline or in the background, and worktree isolation is available.
+
+#### Concurrency: `subagents.max_concurrent` — *verified in build*
+
+*default 32 · queues overflow*
+
+Set max_concurrent under [subagents], or use GROK_MAX_CONCURRENT_SUBAGENTS. The default is 32 per session; excess spawns queue by default, while limit_behavior = "fail" rejects them. max_depth defaults to 1, so nesting is flat unless raised.
+
+> **Note.** The installed 1.0.4 build carries the matching config keys and limit behavior. The default and queue admission rule are also present in the released open-source harness.
+
+```text
+[subagents]
+max_concurrent = 8
+limit_behavior = "queue"
+max_depth = 1
+```
+
+#### Roster: `/tasks` — *verified in build*
+
+*Ctrl+G in the full TUI*
+
+/tasks lists background commands, scheduled work, and subagents with their current status. In the full TUI, Ctrl+G opens the interactive tasks pane, where running and finished subagents have their own group.
+
+> **Trap.** /config-agents, aliased as /agents, manages definitions rather than the live roster. /dashboard shows top-level sessions, not this session's child tasks.
+
+#### Inspect: `Enter` — *verified in build*
+
+*on a subagent row*
+
+Select a subagent lifecycle block in scrollback or its row in the tasks pane and press Enter; Ctrl+F also works. Grok opens the child's full live transcript, including thinking, tool calls, activity, elapsed time, and final output. Esc or q returns to the parent.
+
+#### Stop: `x` — *verified in build*
+
+*in the tasks pane*
+
+Open the tasks pane with Ctrl+G, select a running subagent, and press x. Grok sends cancel and shutdown signals to that child without targeting the other rows.
+
+> **Note.** The same key stops the selected background command, loop, monitor, or workflow when one of those rows is selected.
+
+#### Define: `.grok/agents/*.md` — *verified in build*
+
+*or /config-agents*
+
+Agent definition files set a child's model, tools, prompt, and skills; project definitions live in .grok/agents and user definitions in ~/.grok/agents. /config-agents, aliased as /agents, manages them. Per-type models live under [subagents.models], while .grok/roles/*.toml and .grok/personas/*.toml add capability defaults and behavioral overlays.
+
+> **Trap.** /agents is definition management here, not the live task roster; use /tasks for running children.
+
 ### OpenCode `1.18.5`
 
 #### Spawn: `Task tool` *(model-invoked)* — *verified in build*
@@ -514,7 +636,7 @@ Model-invoked through the Task tool with a subagent_type naming which agent to r
 
 *no such setting*
 
-Alone among the five, OpenCode gives you no cap to set. An agent definition takes description, disable, mode, model, permission, prompt, and tools, and none of those bounds how many run at once.
+Alone in this comparison, OpenCode gives you no cap to set. An agent definition takes description, disable, mode, model, permission, prompt, and tools, and none of those bounds how many run at once.
 
 > **Note.** The agent config schema in 1.18.5 has no concurrency field, and the only “parallel” and “concurrency” strings in the binary belong to its Effect runtime internals or to a websearch provider named Parallel. If you need a ceiling here, there is nothing to set.
 
@@ -560,7 +682,7 @@ Model-invoked and non-blocking: it returns a run id immediately and the child an
 
 *default 8*
 
-The richest set of limits of the five. maxConcurrent is the global lane cap at 8. maxChildrenPerAgent caps active children per session at 5, adjustable from 1 to 20. maxSpawnDepth allows orchestrator patterns, defaulting to 1 and going to 5, and a depth-2 worker is always denied the ability to spawn further. runTimeoutSeconds bounds each run, defaulting to 900.
+The richest set of limits in this comparison. maxConcurrent is the global lane cap at 8. maxChildrenPerAgent caps active children per session at 5, adjustable from 1 to 20. maxSpawnDepth allows orchestrator patterns, defaulting to 1 and going to 5, and a depth-2 worker is always denied the ability to spawn further. runTimeoutSeconds bounds each run, defaulting to 900.
 
 #### Roster: `/subagents list`
 
@@ -605,22 +727,32 @@ agents.defaults.subagents = {
 - [Scheduled tasks and /loop](https://code.claude.com/docs/en/scheduled-tasks)
 - [Keyboard shortcuts](https://code.claude.com/docs/en/keybindings)
 - [Subagents](https://code.claude.com/docs/en/sub-agents)
+- [Codebase license (proprietary)](https://github.com/anthropics/claude-code/blob/main/LICENSE.md)
 
 **Codex**
 
 - [Developer commands and interactive shortcuts](https://learn.chatgpt.com/docs/developer-commands?surface=cli)
+- [Source code (Apache-2.0)](https://github.com/openai/codex)
 
 **Hermes**
 
 - [Slash commands reference](https://hermes-agent.nousresearch.com/docs/reference/slash-commands)
 - [Persistent goals](https://hermes-agent.nousresearch.com/docs/user-guide/features/goals)
 - [Scheduled tasks](https://hermes-agent.nousresearch.com/docs/user-guide/features/cron)
+- [Source code (MIT)](https://github.com/NousResearch/hermes-agent)
+
+**Grok Build**
+
+- [Keyboard shortcuts](https://docs.x.ai/build/keyboard-shortcuts)
+- [Modes and commands](https://docs.x.ai/build/modes-and-commands)
+- [CLI reference](https://docs.x.ai/build/cli/reference)
+- [Source code and bundled guide (Apache-2.0)](https://github.com/xai-org/grok-build)
 
 **OpenCode**
 
 - [TUI commands](https://opencode.ai/docs/tui/)
 - [Keybindings](https://opencode.ai/docs/keybinds/)
-- [Source at v1.18.5](https://github.com/anomalyco/opencode/tree/v1.18.5)
+- [Source at v1.18.5 (MIT)](https://github.com/anomalyco/opencode/tree/v1.18.5)
 
 **OpenClaw**
 
@@ -631,3 +763,4 @@ agents.defaults.subagents = {
 - [Cron and scheduled tasks](https://docs.openclaw.ai/cron)
 - [Compaction](https://docs.openclaw.ai/concepts/compaction)
 - [Sub-agents](https://docs.openclaw.ai/tools/subagents)
+- [Source code (MIT)](https://github.com/openclaw/openclaw)

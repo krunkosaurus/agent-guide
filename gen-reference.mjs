@@ -18,8 +18,8 @@ const OUT = join(here, "Agent-Control-Reference.md");
 const html = readFileSync(join(here, "index.html"), "utf8");
 const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 const block = script.slice(script.indexOf("const OPS"), script.indexOf("const VMARK"));
-const { OPS, AGENTS, FLEET_OPS, FLEET, SOURCES } =
-  new Function(block + "; return {OPS,AGENTS,FLEET_OPS,FLEET,SOURCES};")();
+const { OPS, AGENTS, FLEET_OPS, FLEET, SOURCES, CODEBASES } =
+  new Function(block + "; return {OPS,AGENTS,FLEET_OPS,FLEET,SOURCES,CODEBASES};")();
 
 // Scope to the colophon: "Verified" also appears in the masthead eyebrow.
 const colophon = html.slice(html.indexOf('class="colophon"'));
@@ -32,6 +32,10 @@ const tokenLong = (c) =>
 const esc = (s) => String(s).replace(/\|/g, "\\|");
 
 const MARK = { local: "verified in build", ver: "differs in newer releases" };
+const codebase = (agent) => {
+  const c = CODEBASES[agent.name];
+  return "[" + (c.open ? "Yes" : "No") + "](" + c.href + ") · " + c.license;
+};
 
 const out = [];
 const w = (s = "") => out.push(s);
@@ -56,13 +60,15 @@ function section(title, intro, ops, agents) {
   w();
   if (intro) { w(intro); w(); }
 
-  w("| Agent | " + ops.map((o) => o.name).join(" | ") + " |");
-  w("| --- |" + ops.map(() => " --- |").join(""));
+  w("| Agent | " + ops.map((o) => o.name).join(" | ") + " | Open source? |");
+  w("| --- |" + ops.map(() => " --- |").join("") + " --- |");
   for (const a of agents) {
-    w(`| **${a.name}** | ` + a.cells.map((c) => esc(token(c))).join(" | ") + " |");
+    w(`| **${a.name}** | ` + a.cells.map((c) => esc(token(c))).join(" | ") +
+      " | " + codebase(a) + " |");
   }
   w();
   for (const o of ops) w(`- **${o.name}** — ${o.def}`);
+  w("- **Open source?** — Whether the shipped CLI codebase has an open-source license.");
   w();
 
   for (const a of agents) {
@@ -84,13 +90,13 @@ function section(title, intro, ops, agents) {
 
 section(
   "What Enter actually does",
-  "Press Enter while the agent is working and four of the five steer the run in\nflight. Hermes aborts it. That difference is why this table exists.",
+  "Press Enter while the agent is working: four of the six steer the run in\nflight, Grok Build queues a follow-up, and Hermes aborts it. Those differences\nare why this table exists.",
   OPS, AGENTS
 );
 
 section(
   "When it hands the work to someone else",
-  "All five spawn subagents, and all five spawn them the same way: the model\ndecides. None gives you a command to start one. What separates them is whether\nyou can watch a child work, or only read what it chose to report when done.",
+  "All six spawn subagents, and all six spawn them the same way: the model\ndecides. None gives you a command to start one. What separates them is whether\nyou can watch a child work, or only read what it chose to report when done.",
   FLEET_OPS, FLEET
 );
 

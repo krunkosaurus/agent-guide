@@ -15,7 +15,7 @@ URL="${DEPLOY_URL:-https://mauv.is/agent/}"
 
 # Only these reach the public server. The generator, this script, and the
 # generated markdown stay local on purpose.
-FILES=(index.html agent-control-og.png)
+FILES=(index.html agent-control-og-6.png)
 
 DRY_RUN=0
 [[ "${1:-}" == "--dry-run" ]] && DRY_RUN=1

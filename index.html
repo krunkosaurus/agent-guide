@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Agent control — reference card</title>
-<meta name="description" content="A verified reference for interrupting, queuing, steering, goals, loops, and compaction across five command-line AI agents — plus how each one spawns, caps, and lets you watch its subagents.">
+<meta name="description" content="A verified reference for interrupting, queuing, steering, goals, loops, compaction, subagents, and open-source status across six command-line AI agents.">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#D9DCD4">
 <link rel="canonical" href="https://mauv.is/agent/">
@@ -14,19 +14,19 @@
 <meta property="og:site_name" content="mauv.is">
 <meta property="og:url" content="https://mauv.is/agent/">
 <meta property="og:title" content="Agent Control — What Enter Actually Does">
-<meta property="og:description" content="Press Enter mid-run and four of five steer — Hermes aborts. A verified control reference for Claude Code, Codex, Hermes, OpenCode, and OpenClaw, including how each handles subagents.">
-<meta property="og:image" content="https://mauv.is/agent/agent-control-og.png">
-<meta property="og:image:secure_url" content="https://mauv.is/agent/agent-control-og.png">
+<meta property="og:description" content="Press Enter mid-run: four steer, Grok Build queues, and Hermes aborts. A verified control, subagent, and open-source reference for six command-line AI agents.">
+<meta property="og:image" content="https://mauv.is/agent/agent-control-og-6.png">
+<meta property="og:image:secure_url" content="https://mauv.is/agent/agent-control-og-6.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Agent Control reference card showing one Enter key branching into five different terminal outcomes.">
+<meta property="og:image:alt" content="Agent Control reference card showing one Enter key connected to six terminal outcomes.">
 
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Agent Control — What Enter Actually Does">
-<meta name="twitter:description" content="Press Enter mid-run and four of five steer — Hermes aborts. A verified control reference for five command-line AI agents.">
-<meta name="twitter:image" content="https://mauv.is/agent/agent-control-og.png">
-<meta name="twitter:image:alt" content="Agent Control reference card showing one Enter key branching into five different terminal outcomes.">
+<meta name="twitter:description" content="A verified control, subagent, and open-source reference for six command-line AI agents.">
+<meta name="twitter:image" content="https://mauv.is/agent/agent-control-og-6.png">
+<meta name="twitter:image:alt" content="Agent Control reference card showing one Enter key connected to six terminal outcomes.">
 <style>
 /* ─────────────────────────────────────────────────────────────
    Agent control reference card
@@ -125,7 +125,7 @@ h1{
 }
 .deck strong{ color:var(--ink); font-weight:600; }
 
-/* ── hero: one key, five meanings ──────────────────────────── */
+/* ── hero: one key, six meanings ───────────────────────────── */
 
 .thesis{
   margin:clamp(2.5rem,6vw,4.5rem) 0 0;
@@ -165,7 +165,7 @@ h1{
 
 .branches{
   display:grid;
-  grid-template-columns:repeat(5,1fr);
+  grid-template-columns:repeat(6,1fr);
   gap:.5rem;
   width:min(100%, 62rem);
   margin:0 auto;
@@ -190,6 +190,7 @@ h1{
 .branch:nth-child(3){ animation-delay:1s }
 .branch:nth-child(4){ animation-delay:1.07s }
 .branch:nth-child(5){ animation-delay:1.14s }
+.branch:nth-child(6){ animation-delay:1.21s }
 
 .branch .who{
   font-family:var(--f-label);
@@ -207,8 +208,8 @@ h1{
   max-width:11ch;
 }
 .branch.is-steer .what{ color:var(--ink-mid); font-weight:400; }
+.branch.is-queue .what{ color:var(--spot); font-weight:600; }
 .branch.is-stop  .what{ color:var(--caution); font-weight:600; }
-/* .is-wait retired when OpenClaw's shipped default changed from collect to steer */
 
 .thesis-foot{
   text-align:center;
@@ -420,6 +421,7 @@ h1{
   box-shadow:0 1px 0 var(--card);
 }
 .matrix thead th.corner{ width:8.5rem; }
+.matrix thead th.codebase-head{ width:7.4rem; }
 
 .op-name{
   display:block;
@@ -508,6 +510,49 @@ h1{
   font-size:.6rem;
   color:var(--ink-mid);
   line-height:1.45;
+}
+
+.codebase-cell{
+  display:flex;
+  min-height:100%;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:.35rem;
+  padding:1rem .7rem;
+  color:var(--ink);
+  text-decoration:none;
+  transition:background .12s ease;
+}
+.codebase-cell:hover{ background:rgba(255,255,255,.42); }
+.codebase-cell:focus-visible{
+  outline:2px solid var(--spot);
+  outline-offset:-2px;
+}
+.codebase-state{
+  display:inline-flex;
+  align-items:center;
+  gap:.42rem;
+  font-family:var(--f-label);
+  text-transform:uppercase;
+  letter-spacing:.1em;
+  font-size:.72rem;
+  font-weight:500;
+}
+.codebase-state::before{
+  content:"";
+  width:.52rem;
+  height:.52rem;
+  flex:none;
+  border-radius:50%;
+  background:currentColor;
+}
+.codebase-cell.is-open .codebase-state{ color:var(--spot); }
+.codebase-cell.is-closed .codebase-state{ color:var(--caution); }
+.codebase-license{
+  font-family:var(--f-input);
+  font-size:.67rem;
+  color:var(--ink-mid);
+  overflow-wrap:anywhere;
 }
 
 /* ── detail panel ──────────────────────────────────────────── */
@@ -710,6 +755,26 @@ footer{
   }
   .cell .token-slot{ grid-row:1; grid-column:2; }
   .cell .sub{ grid-row:2; grid-column:2; margin-top:.4rem; }
+
+  .codebase-cell{
+    display:grid;
+    grid-template-columns:6.5rem minmax(0,1fr);
+    gap:.3rem .9rem;
+    align-items:center;
+    padding:.9rem;
+  }
+  .codebase-cell::before{
+    content:attr(data-op);
+    grid-row:1 / span 2;
+    grid-column:1;
+    font-family:var(--f-label);
+    text-transform:uppercase;
+    letter-spacing:.1em;
+    font-size:.62rem;
+    color:var(--ink-mid);
+  }
+  .codebase-state,
+  .codebase-license{ grid-column:2; }
 
   .detail{ grid-template-columns:1fr; border:1px solid var(--rule); border-top:0; }
   tr.detail-row{ margin-top:-1.25rem; margin-bottom:1.25rem; }
@@ -970,6 +1035,16 @@ footer{
     max-width:100%;
     line-height:1.3;
   }
+  .codebase-cell{
+    grid-template-columns:5.2rem minmax(0,1fr);
+    gap:.2rem .75rem;
+    min-height:4.75rem;
+    padding:.78rem .85rem;
+  }
+  .codebase-cell::before{
+    font-size:.59rem;
+    line-height:1.4;
+  }
 
   /* The selected instruction opens directly below the tapped operation. */
   tr.detail-row{ margin:0; }
@@ -1061,11 +1136,11 @@ footer{
 <header class="masthead">
   <div class="eyebrow label">
     <span>Command-line agents</span>
-    <span>Verified 2026-07-28</span>
+    <span>Verified 2026-08-17</span>
   </div>
   <h1>Agent<br>control</h1>
   <p class="deck">
-    Six ways to take hold of a run that is already moving, across five command-line
+    Six ways to take hold of a run that is already moving, across six command-line
     agents. The gestures are <strong>not interchangeable</strong> — the same key
     means different things in different tools.
   </p>
@@ -1084,15 +1159,15 @@ footer{
     <div class="branch is-steer"><span class="who">Claude Code</span><span class="what">steers the run</span></div>
     <div class="branch is-steer"><span class="who">Codex</span><span class="what">steers the run</span></div>
     <div class="branch is-stop"><span class="who">Hermes</span><span class="what">interrupts the run</span></div>
+    <div class="branch is-queue"><span class="who">Grok Build</span><span class="what">queues a follow-up</span></div>
     <div class="branch is-steer"><span class="who">OpenCode</span><span class="what">steers the run</span></div>
     <div class="branch is-steer"><span class="who">OpenClaw</span><span class="what">steers the run</span></div>
   </div>
 
   <p class="thesis-foot">
-    Four of the five now steer. OpenClaw used to hold your message until the turn
-    ended, and changed its shipped default to steering in the releases since; Hermes
-    is the one that still aborts what it was doing. One habit, and the odd one out
-    is the destructive one. That is the reason this card exists.
+    Four of the six steer. Grok Build queues a separate follow-up turn by default;
+    Hermes interrupts the active run. OpenClaw used to queue too, but changed its
+    shipped default to steering in later releases. That is why this card exists.
   </p>
 </section>
 
@@ -1129,7 +1204,7 @@ footer{
 
 <table class="matrix">
   <caption class="label" style="text-align:left;padding-bottom:.75rem;color:var(--ink-mid)">
-    Select any cell for the full instruction
+    Select a control for instructions · codebase status links to license/source
   </caption>
   <thead id="matrix-head"></thead>
   <tbody id="matrix-body"></tbody>
@@ -1138,7 +1213,7 @@ footer{
 <section class="second" aria-labelledby="fleet-h">
   <h2 class="second-h" id="fleet-h">When it hands the work to someone else</h2>
   <p class="second-deck">
-    All five spawn subagents, and all five spawn them the same way: <strong>the model
+    All six spawn subagents, and all six spawn them the same way: <strong>the model
     decides</strong>. None of them gives you a command to start one. What separates them is
     what happens next — whether you can watch a child work, or only read what it
     chose to tell you when it was done.
@@ -1147,7 +1222,7 @@ footer{
 
 <table class="matrix">
   <caption class="label" style="text-align:left;padding-bottom:.75rem;color:var(--ink-mid)">
-    Select any cell for the full instruction
+    Select a control for instructions · codebase status links to license/source
   </caption>
   <thead id="fleet-head"></thead>
   <tbody id="fleet-body"></tbody>
@@ -1157,7 +1232,7 @@ footer{
   <div class="foot-grid">
     <div>
       <h2>Before you rely on this</h2>
-      <p>Compaction is lossy summarization. All five tools may drop low-priority
+      <p>Compaction is lossy summarization. All six tools may drop low-priority
       history when they compact. Put durable repository rules in
       <code>AGENTS.md</code>, <code>CLAUDE.md</code>, or the tool's equivalent
       rather than trusting chat history to survive.</p>
@@ -1175,7 +1250,7 @@ footer{
   </div>
   <div class="colophon">
     <span>Every cell read from an installed build or a version-matched bundled doc</span>
-    <span>Verified 2026-07-28</span>
+    <span>Verified 2026-08-17</span>
   </div>
 </footer>
 
@@ -1205,6 +1280,15 @@ const OPS = [
   { name:"Loop",   def:"Repeat a prompt on a timer or schedule." },
   { name:"Compact",def:"Summarize old history to free context. Files untouched." }
 ];
+
+const CODEBASES = {
+  "Claude Code": { open:false, license:"Proprietary", href:"https://github.com/anthropics/claude-code/blob/main/LICENSE.md" },
+  "Codex":       { open:true,  license:"Apache-2.0", href:"https://github.com/openai/codex" },
+  "Hermes":      { open:true,  license:"MIT",        href:"https://github.com/NousResearch/hermes-agent" },
+  "Grok Build":  { open:true,  license:"Apache-2.0", href:"https://github.com/xai-org/grok-build" },
+  "OpenCode":    { open:true,  license:"MIT",        href:"https://github.com/anomalyco/opencode" },
+  "OpenClaw":    { open:true,  license:"MIT",        href:"https://github.com/openclaw/openclaw" }
+};
 
 const AGENTS = [
   {
@@ -1277,6 +1361,31 @@ const AGENTS = [
     ]
   },
   {
+    name:"Grok Build", ver:"1.0.4", id:"grok",
+    cells:[
+      { t:"key", g:"Ctrl+Enter", sub:"send now · Ctrl+I", v:"local",
+        d:"Type the replacement and press Ctrl+Enter during an active turn. Grok cancels the current turn and runs that message next; background tasks, subagents, and the rest of the prompt queue keep running. Ctrl+I is the default alternate.",
+        w:"The primary shortcut depends on the terminal: Apple Terminal uses Ctrl+O, while VS Code, Cursor, Windsurf, and Zed use Ctrl+L. In fullscreen vim mode Esc does not cancel, so use Ctrl+C or send now.",
+        n:"Read from the keyboard guide bundled in Grok 1.0.4. Esc also cancels in the default screen modes and preserves the draft, but send now is the single gesture that both cancels and submits the replacement." },
+      { t:"key", g:"Enter", sub:"the shipped default", v:"local",
+        d:"While Grok is working, type a follow-up and press Enter. With [ui].follow_up_behavior = \"queue\", the default, it becomes a separate turn after the current one finishes. /queue lists waiting prompts and Ctrl+; opens the queue pane. Press Enter again on the now-empty composer to cancel the current turn and send the top queued prompt immediately.",
+        w:"If Grok is blocked waiting on background work or a subagent, a new Enter submission is delivered immediately instead of waiting; the TUI shows that exception in its status hint.",
+        n:"Read from the follow-up behavior guide bundled in Grok 1.0.4." },
+      { t:"mode", g:"follow_up_behavior = \"steer\"", sub:"then use Enter", v:"local",
+        d:"Set [ui].follow_up_behavior to \"steer\", or choose Steer in Settings. Mid-run Enter still creates a visible queue row, but Grok injects it at the next tool or model safe gap instead of waiting for a new turn.",
+        x:"[ui]\nfollow_up_behavior = \"steer\"" },
+      { t:"cmd", g:"/goal", sub:"status · pause · resume · clear", v:"local",
+        d:"/goal <objective> starts an autonomous goal that keeps working across rounds. status, pause, resume, and clear manage it; --budget <tokens> adds a token cap. Grok marks it complete only after an independent evidence review accepts the claim; otherwise it stays active or pauses with concrete gaps.",
+        x:"/goal Get the test suite green without changing the public API" },
+      { t:"cmd", g:"/loop 5m", sub:"fires now, then repeats", v:"local",
+        d:"/loop [interval] <prompt> creates a recurring task. Intervals accept seconds with a 60-second minimum, minutes, hours, or days; the first run fires immediately, each later firing starts a new turn, and the task expires after seven days. It appears in /tasks and can be cancelled from the tasks pane.",
+        x:"/loop 5m check whether the deployment has finished" },
+      { t:"cmd", g:"/compact", sub:"takes instructions · auto at 85%", v:"local",
+        d:"/compact accepts an optional note describing what to retain. Grok also compacts automatically when context reaches 85 percent by default.",
+        x:"/compact retain decisions, test results, and unfinished work" }
+    ]
+  },
+  {
     name:"OpenCode", ver:"1.18.5", id:"opencode",
     cells:[
       { t:"key", g:"Esc", sub:"one press", v:"local",
@@ -1332,17 +1441,25 @@ const SOURCES = [
     ["Goals","https://code.claude.com/docs/en/goal"],
     ["Scheduled tasks and /loop","https://code.claude.com/docs/en/scheduled-tasks"],
     ["Keyboard shortcuts","https://code.claude.com/docs/en/keybindings"],
-    ["Subagents","https://code.claude.com/docs/en/sub-agents"] ] },
+    ["Subagents","https://code.claude.com/docs/en/sub-agents"],
+    ["Codebase license (proprietary)","https://github.com/anthropics/claude-code/blob/main/LICENSE.md"] ] },
   { agent:"Codex", links:[
-    ["Developer commands and interactive shortcuts","https://learn.chatgpt.com/docs/developer-commands?surface=cli"] ] },
+    ["Developer commands and interactive shortcuts","https://learn.chatgpt.com/docs/developer-commands?surface=cli"],
+    ["Source code (Apache-2.0)","https://github.com/openai/codex"] ] },
   { agent:"Hermes", links:[
     ["Slash commands reference","https://hermes-agent.nousresearch.com/docs/reference/slash-commands"],
     ["Persistent goals","https://hermes-agent.nousresearch.com/docs/user-guide/features/goals"],
-    ["Scheduled tasks","https://hermes-agent.nousresearch.com/docs/user-guide/features/cron"] ] },
+    ["Scheduled tasks","https://hermes-agent.nousresearch.com/docs/user-guide/features/cron"],
+    ["Source code (MIT)","https://github.com/NousResearch/hermes-agent"] ] },
+  { agent:"Grok Build", links:[
+    ["Keyboard shortcuts","https://docs.x.ai/build/keyboard-shortcuts"],
+    ["Modes and commands","https://docs.x.ai/build/modes-and-commands"],
+    ["CLI reference","https://docs.x.ai/build/cli/reference"],
+    ["Source code and bundled guide (Apache-2.0)","https://github.com/xai-org/grok-build"] ] },
   { agent:"OpenCode", links:[
     ["TUI commands","https://opencode.ai/docs/tui/"],
     ["Keybindings","https://opencode.ai/docs/keybinds/"],
-    ["Source at v1.18.5","https://github.com/anomalyco/opencode/tree/v1.18.5"] ] },
+    ["Source at v1.18.5 (MIT)","https://github.com/anomalyco/opencode/tree/v1.18.5"] ] },
   { agent:"OpenClaw", links:[
     ["Command queue","https://docs.openclaw.ai/queue"],
     ["Slash commands","https://docs.openclaw.ai/tools/slash-commands"],
@@ -1350,11 +1467,12 @@ const SOURCES = [
     ["Goals in newer releases","https://docs.openclaw.ai/tools/goal"],
     ["Cron and scheduled tasks","https://docs.openclaw.ai/cron"],
     ["Compaction","https://docs.openclaw.ai/concepts/compaction"],
-    ["Sub-agents","https://docs.openclaw.ai/tools/subagents"] ] }
+    ["Sub-agents","https://docs.openclaw.ai/tools/subagents"],
+    ["Source code (MIT)","https://github.com/openclaw/openclaw"] ] }
 ];
 
 /* ═══════════════════════════════════════════════════════════════
-   TABLE TWO — subagents. Same five tools, same cell grammar.
+   TABLE TWO — subagents. Same six tools, same cell grammar.
    The through-line: every one of them spawns on the model's
    judgement, and they diverge on whether you can watch it happen.
    ═══════════════════════════════════════════════════════════════ */
@@ -1376,7 +1494,7 @@ const FLEET = [
         d:"There is no spawn command to type. Claude calls the Task tool on its own when the work splits cleanly, so your influence is the prompt: ask for a subagent, or name a type and it will be matched by its description. Each one gets a fresh context window and returns a report, which is why they help on long sessions.",
         n:"2.1.220 states it plainly: “Subagents run in the background by default; you'll be notified when one completes. Pass run_in_background: false for a synchronous run when you need the result before continuing.” Backgrounding by default is what puts them in /tasks. In some nested contexts the build reports that only synchronous subagents are supported." },
       { t:"mode", g:"CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS", sub:"defaults to 20", v:"local",
-        d:"Concurrency is an environment variable, not a setting in the app, and the ceiling is far higher than the other four: 20 at once, against a session total of 200. CLAUDE_CODE_MAX_SUBAGENTS_PER_SESSION sets that total and CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH caps nesting.",
+        d:"Concurrency is an environment variable, not a setting in the app: 20 at once, against a session total of 200. CLAUDE_CODE_MAX_SUBAGENTS_PER_SESSION sets that total and CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH caps nesting.",
         n:"In 2.1.220 the two constants resolve to 20 and 200. The build refuses the overflow in its own words: “You can run N subagents at once. Do not retry. If the user wants more concurrent subagents, ask them to increase CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS.”" },
       { t:"cmd", g:"/tasks", sub:"alias /bashes", v:"local",
         d:"Described in the build as “View and manage everything running in the background”, covering background shells, async agents, and remote sessions in one list. It is where task ids come from, which is what makes the other two cells in this row work.",
@@ -1397,7 +1515,7 @@ const FLEET = [
       { t:"auto", g:"spawn_agent", sub:"Codex decides", v:"local",
         d:"Model-invoked, with no user-facing spawn command. The tool description carried in the installed binary reads “Spawn a sub-agent for a well-scoped task.” It heads a family of four: spawn_agent, send_input, resume_agent, and close_agent." },
       { t:"mode", g:"multi_agent.max_concurrent_subagents", sub:"the feature ships on", v:"local",
-        d:"Config sets the cap, nested under a multi_agent block with its own enabled flag. job_max_runtime_seconds bounds how long one may run. Codex is the only one of the five that will tell you its own state: codex features list prints all 96 flags with stage and effective value.",
+        d:"Config sets the cap, nested under a multi_agent block with its own enabled flag. job_max_runtime_seconds bounds how long one may run. Codex will also tell you its own feature state: codex features list prints all 96 flags with stage and effective value.",
         n:"That listing reports multi_agent as stable and true, so sub-agents are on without opting in. multi_agent_v2 exists but ships false, and multi_agent_mode and enable_fanout are both removed. The build's config example reads multi_agent: { \"enabled\": true, \"max_concurrent_subagents\": 3 }; treat that 3 as illustrative rather than a proven default.",
         x:"codex features list | grep multi_agent" },
       { t:"cmd", g:"/agent", sub:"also /ps for terminals", v:"local",
@@ -1422,10 +1540,10 @@ const FLEET = [
       { t:"mode", g:"delegation.max_concurrent_children", sub:"or env · default 3", v:"local",
         d:"Config first, then the DELEGATION_MAX_CONCURRENT_CHILDREN environment variable, then a default of 3. There is no hard ceiling in the code, though the build logs a warning past 10 on the grounds that every child spends its own tokens." },
       { t:"cmd", g:"/agents", sub:"alias /tasks · ends with idle", v:"local",
-        d:"Registered as “Show active agents and running tasks”, and the most complete single answer of the five. It prints running processes with session id, uptime, and command; a count of recently finished ones; then background delegations with delegation id, status, and goal; and it closes by naming the agent's own state as running or idle.",
+        d:"Registered as “Show active agents and running tasks”, and a particularly complete single answer. It prints running processes with session id, uptime, and command; a count of recently finished ones; then background delegations with delegation id, status, and goal; and it closes by naming the agent's own state as running or idle.",
         n:"Read from the command registry and _handle_agents_command in Hermes 0.19.0. Background delegations appear here only when dispatched with delegate_task(background=true); /background, aliased bg and btw, is what runs a prompt that way." },
       { t:"cmd", g:"tail -f", sub:"a live log per child", v:"local",
-        d:"The most watchable of the five. Every dispatch pre-creates one append-only, human-readable log per child, written at dispatch time precisely so tail -f attaches immediately rather than waiting for output. Each line is one child event: assistant text, thinking, tool calls, tool results, lifecycle markers. The paths are returned from delegate_task so the parent, or you, can watch a child work instead of waiting blind for the consolidated summary.",
+        d:"The logfile-first option. Every dispatch pre-creates one append-only, human-readable log per child, written at dispatch time precisely so tail -f attaches immediately rather than waiting for output. Each line is one child event: assistant text, thinking, tool calls, tool results, lifecycle markers. The paths are returned from delegate_task so the parent, or you, can watch a child work instead of waiting blind for the consolidated summary.",
         n:"Logs live under <hermes_home>/cache/delegation/live/<delegation_id>/task-<n>.log. That directory is mounted read-only into Docker, Modal, and SSH backends, so the logs stay readable from any of them.",
         x:"tail -f ~/.hermes/cache/delegation/live/<delegation_id>/task-1.log" },
       { t:"cmd", g:"/stop", sub:"kills, then interrupts", v:"local",
@@ -1437,13 +1555,35 @@ const FLEET = [
     ]
   },
   {
+    name:"Grok Build", ver:"1.0.4", id:"fgrok",
+    cells:[
+      { t:"auto", g:"spawn_subagent", sub:"model-invoked", v:"local",
+        d:"There is no user-facing spawn command. Grok calls spawn_subagent when work can split cleanly; ask for a subagent or name a type to influence the choice. Each child gets its own context window, and the built-ins are general-purpose, explore, and plan. A child can run inline or in the background, and worktree isolation is available." },
+      { t:"mode", g:"subagents.max_concurrent", sub:"default 32 · queues overflow", v:"local",
+        d:"Set max_concurrent under [subagents], or use GROK_MAX_CONCURRENT_SUBAGENTS. The default is 32 per session; excess spawns queue by default, while limit_behavior = \"fail\" rejects them. max_depth defaults to 1, so nesting is flat unless raised.",
+        n:"The installed 1.0.4 build carries the matching config keys and limit behavior. The default and queue admission rule are also present in the released open-source harness.",
+        x:"[subagents]\nmax_concurrent = 8\nlimit_behavior = \"queue\"\nmax_depth = 1" },
+      { t:"cmd", g:"/tasks", sub:"Ctrl+G in the full TUI", v:"local",
+        d:"/tasks lists background commands, scheduled work, and subagents with their current status. In the full TUI, Ctrl+G opens the interactive tasks pane, where running and finished subagents have their own group.",
+        w:"/config-agents, aliased as /agents, manages definitions rather than the live roster. /dashboard shows top-level sessions, not this session's child tasks." },
+      { t:"key", g:"Enter", sub:"on a subagent row", v:"local",
+        d:"Select a subagent lifecycle block in scrollback or its row in the tasks pane and press Enter; Ctrl+F also works. Grok opens the child's full live transcript, including thinking, tool calls, activity, elapsed time, and final output. Esc or q returns to the parent." },
+      { t:"key", g:"x", sub:"in the tasks pane", v:"local",
+        d:"Open the tasks pane with Ctrl+G, select a running subagent, and press x. Grok sends cancel and shutdown signals to that child without targeting the other rows.",
+        n:"The same key stops the selected background command, loop, monitor, or workflow when one of those rows is selected." },
+      { t:"mode", g:".grok/agents/*.md", sub:"or /config-agents", v:"local",
+        d:"Agent definition files set a child's model, tools, prompt, and skills; project definitions live in .grok/agents and user definitions in ~/.grok/agents. /config-agents, aliased as /agents, manages them. Per-type models live under [subagents.models], while .grok/roles/*.toml and .grok/personas/*.toml add capability defaults and behavioral overlays.",
+        w:"/agents is definition management here, not the live task roster; use /tasks for running children." }
+    ]
+  },
+  {
     name:"OpenCode", ver:"1.18.5", id:"fopencode",
     cells:[
       { t:"auto", g:"Task tool", sub:"subagent_type", v:"local",
         d:"Model-invoked through the Task tool with a subagent_type naming which agent to run.",
         w:"A newly created subagent does not automatically see your current context. Whatever it needs has to be in the prompt." },
       { t:"none", sub:"no such setting",
-        d:"Alone among the five, OpenCode gives you no cap to set. An agent definition takes description, disable, mode, model, permission, prompt, and tools, and none of those bounds how many run at once.",
+        d:"Alone in this comparison, OpenCode gives you no cap to set. An agent definition takes description, disable, mode, model, permission, prompt, and tools, and none of those bounds how many run at once.",
         n:"The agent config schema in 1.18.5 has no concurrency field, and the only “parallel” and “concurrency” strings in the binary belong to its Effect runtime internals or to a websearch provider named Parallel. If you need a ceiling here, there is nothing to set." },
       { t:"key", g:"→ / ←", sub:"cycle child sessions", v:"local",
         d:"Subagent work opens as child sessions hanging off the parent, so the roster of running work is navigational rather than a list: right goes to the next child, left to the previous, Ctrl+X then Down jumps to the first, and quick-switch slots hold the ones you pin. Ctrl+X then A lists agents and Ctrl+X then L lists all sessions, but those are pickers over what exists rather than a view of what is running now.",
@@ -1464,7 +1604,7 @@ const FLEET = [
         d:"Model-invoked and non-blocking: it returns a run id immediately and the child announces its result back to the requester when it finishes. An agent that needs the result calls sessions_yield, which ends the current turn so the completion arrives as the next model-visible message. Each child runs in its own session and is tracked as a background task.",
         n:"Completion is push-based by design. Children do not get session or message tools by default, so a child returns plain text to its parent and never speaks to the user directly." },
       { t:"mode", g:"agents.defaults.subagents.maxConcurrent", sub:"default 8", v:"doc",
-        d:"The richest set of limits of the five. maxConcurrent is the global lane cap at 8. maxChildrenPerAgent caps active children per session at 5, adjustable from 1 to 20. maxSpawnDepth allows orchestrator patterns, defaulting to 1 and going to 5, and a depth-2 worker is always denied the ability to spawn further. runTimeoutSeconds bounds each run, defaulting to 900." },
+        d:"The richest set of limits in this comparison. maxConcurrent is the global lane cap at 8. maxChildrenPerAgent caps active children per session at 5, adjustable from 1 to 20. maxSpawnDepth allows orchestrator patterns, defaulting to 1 and going to 5, and a depth-2 worker is always denied the ability to spawn further. runTimeoutSeconds bounds each run, defaulting to 900." },
       { t:"cmd", g:"/subagents list", sub:"also /agents · /focus", v:"doc",
         d:"/subagents inspects runs for the current session. /agents and /focus <label> work on channels with persistent thread bindings, letting you bind the conversation to one child and back out again with /unfocus." },
       { t:"cmd", g:"/subagents log", sub:"· info · transcript path", v:"doc",
@@ -1595,6 +1735,13 @@ function renderMatrix(ops, agents, headId, bodyId){
     th.append(n, d);
     hrow.appendChild(th);
   });
+  const codebaseHead = document.createElement("th");
+  codebaseHead.scope = "col";
+  codebaseHead.className = "codebase-head";
+  codebaseHead.innerHTML =
+    '<span class="op-name">Open source?</span>' +
+    '<span class="op-def">Whether the shipped CLI codebase has an open-source license.</span>';
+  hrow.appendChild(codebaseHead);
   thead.appendChild(hrow);
 
   const tbody = document.getElementById(bodyId);
@@ -1644,12 +1791,34 @@ function renderMatrix(ops, agents, headId, bodyId){
       tr.appendChild(td);
     });
 
+    const codebase = CODEBASES[agent.name];
+    const codebaseTd = document.createElement("td");
+    codebaseTd.className = "cell-td codebase-td";
+    const codebaseLink = document.createElement("a");
+    codebaseLink.className = codebase.open ? "codebase-cell is-open" : "codebase-cell is-closed";
+    codebaseLink.href = codebase.href;
+    codebaseLink.rel = "noreferrer";
+    codebaseLink.dataset.op = "Open source?";
+    codebaseLink.setAttribute(
+      "aria-label",
+      agent.name + " open source: " + (codebase.open ? "yes" : "no") + ", " + codebase.license
+    );
+    const codebaseState = document.createElement("span");
+    codebaseState.className = "codebase-state";
+    codebaseState.textContent = codebase.open ? "Yes" : "No";
+    const codebaseLicense = document.createElement("span");
+    codebaseLicense.className = "codebase-license";
+    codebaseLicense.textContent = codebase.license;
+    codebaseLink.append(codebaseState, codebaseLicense);
+    codebaseTd.appendChild(codebaseLink);
+    tr.appendChild(codebaseTd);
+
     tbody.appendChild(tr);
 
     const drow = document.createElement("tr");
     drow.className = "detail-row";
     const dtd = document.createElement("td");
-    dtd.colSpan = ops.length + 1;
+    dtd.colSpan = ops.length + 2;
     agent.cells.forEach((cell, c) => dtd.appendChild(detailEl(agent, c, cell, ops)));
     drow.appendChild(dtd);
     tbody.appendChild(drow);
