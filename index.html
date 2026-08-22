@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Agent control — reference card</title>
-<meta name="description" content="A verified reference for interrupting, queuing, steering, goals, loops, compaction, subagents, and open-source status across seven command-line AI agents.">
+<meta name="description" content="A verified reference for interrupting, queuing, steering, goals, loops, compaction, subagents, and open-source status across nine AI agent harnesses.">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#D9DCD4">
 <link rel="canonical" href="https://mauv.is/agent/">
@@ -14,19 +14,19 @@
 <meta property="og:site_name" content="mauv.is">
 <meta property="og:url" content="https://mauv.is/agent/">
 <meta property="og:title" content="Agent Control — What Enter Actually Does">
-<meta property="og:description" content="Press Enter mid-run: five steer, Grok Build queues, and Hermes aborts. A verified control, subagent, and open-source reference for seven command-line AI agents.">
-<meta property="og:image" content="https://mauv.is/agent/agent-control-og-7.png">
-<meta property="og:image:secure_url" content="https://mauv.is/agent/agent-control-og-7.png">
+<meta property="og:description" content="Press Enter mid-run: five steer, DeepSeek Harness and Grok Build queue, Hermes interrupts, and Goose has no busy prompt. A verified reference for nine AI agent harnesses.">
+<meta property="og:image" content="https://mauv.is/agent/agent-control-og-9.png">
+<meta property="og:image:secure_url" content="https://mauv.is/agent/agent-control-og-9.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Agent Control reference card showing one Enter key connected to seven terminal outcomes.">
+<meta property="og:image:alt" content="Agent Control reference card showing one Enter key connected to nine agent outcomes.">
 
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Agent Control — What Enter Actually Does">
-<meta name="twitter:description" content="A verified control, subagent, and open-source reference for seven command-line AI agents.">
-<meta name="twitter:image" content="https://mauv.is/agent/agent-control-og-7.png">
-<meta name="twitter:image:alt" content="Agent Control reference card showing one Enter key connected to seven terminal outcomes.">
+<meta name="twitter:description" content="A verified control, subagent, and open-source reference for nine AI agent harnesses.">
+<meta name="twitter:image" content="https://mauv.is/agent/agent-control-og-9.png">
+<meta name="twitter:image:alt" content="Agent Control reference card showing one Enter key connected to nine agent outcomes.">
 <style>
 /* ─────────────────────────────────────────────────────────────
    Agent control reference card
@@ -125,7 +125,7 @@ h1{
 }
 .deck strong{ color:var(--ink); font-weight:600; }
 
-/* ── hero: one key, seven meanings ─────────────────────────── */
+/* ── hero: one key, nine meanings ──────────────────────────── */
 
 .thesis{
   margin:clamp(2.5rem,6vw,4.5rem) 0 0;
@@ -165,7 +165,7 @@ h1{
 
 .branches{
   display:grid;
-  grid-template-columns:repeat(7,1fr);
+  grid-template-columns:repeat(9,1fr);
   gap:.5rem;
   width:min(100%, 62rem);
   margin:0 auto;
@@ -192,6 +192,8 @@ h1{
 .branch:nth-child(5){ animation-delay:1.14s }
 .branch:nth-child(6){ animation-delay:1.21s }
 .branch:nth-child(7){ animation-delay:1.28s }
+.branch:nth-child(8){ animation-delay:1.35s }
+.branch:nth-child(9){ animation-delay:1.42s }
 
 .branch .who{
   font-family:var(--f-label);
@@ -211,6 +213,7 @@ h1{
 .branch.is-steer .what{ color:var(--ink-mid); font-weight:400; }
 .branch.is-queue .what{ color:var(--spot); font-weight:600; }
 .branch.is-stop  .what{ color:var(--caution); font-weight:600; }
+.branch.is-none  .what{ color:var(--ink-mid); font-weight:400; }
 
 .thesis-foot{
   text-align:center;
@@ -248,6 +251,25 @@ h1{
   box-shadow:inset 0 1px 0 rgba(255,255,255,.75), 0 1px 2px rgba(23,26,22,.13);
 }
 .key.xl{ font-size:1.15rem; min-width:5.5em; min-height:3.1em; border-bottom-width:5px; border-radius:9px; }
+
+/* a control rendered by the shipped graphical surface */
+.ui{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:2.05em;
+  padding:.34em .72em;
+  border:1px solid var(--spot);
+  border-radius:999px;
+  background:var(--spot);
+  color:#fff;
+  font-family:var(--f-label);
+  font-size:.75rem;
+  font-weight:700;
+  letter-spacing:.02em;
+  max-width:100%;
+  overflow-wrap:anywhere;
+}
 
 .cmd{
   display:inline-block;
@@ -379,7 +401,8 @@ h1{
 .legend-item{ display:flex; gap:.7rem; align-items:flex-start; }
 .legend-item .cmd,
 .legend-item .mode,
-.legend-item .key{ flex:none; white-space:nowrap; overflow-wrap:normal; }
+.legend-item .key,
+.legend-item .ui{ flex:none; white-space:nowrap; overflow-wrap:normal; }
 .legend-mark{
   flex:none;
   display:inline-flex;
@@ -910,7 +933,7 @@ footer{
     text-align:left;
   }
 
-  /* The legend becomes a compact key instead of seven loose rows. */
+  /* The legend becomes a compact key instead of eight loose rows. */
   .legend{
     grid-template-columns:repeat(2,minmax(0,1fr));
     gap:1px;
@@ -930,12 +953,6 @@ footer{
     padding:.8rem .72rem;
     background:rgba(237,239,233,.88);
   }
-  .legend-item:nth-child(5){
-    grid-column:1 / -1;
-    min-height:0;
-    flex-direction:row;
-    align-items:center;
-  }
   .legend-item .txt{
     font-size:.76rem;
     line-height:1.35;
@@ -946,7 +963,8 @@ footer{
   }
   .legend-item .cmd,
   .legend-item .mode,
-  .legend-item .key{ max-width:100%; }
+  .legend-item .key,
+  .legend-item .ui{ max-width:100%; }
 
   /* Agent cards: operation, action, and disclosure all share one scan line. */
   .matrix caption{
@@ -1137,12 +1155,12 @@ footer{
 <header class="masthead">
   <div class="eyebrow label">
     <span>Command-line agents</span>
-    <span>Verified 2026-08-17</span>
+    <span>Verified 2026-08-22</span>
   </div>
   <h1>Agent<br>control</h1>
   <p class="deck">
-    Six ways to take hold of a run that is already moving, across seven command-line
-    agents. The gestures are <strong>not interchangeable</strong> — the same key
+    Six ways to take hold of a run that is already moving, across nine AI agent
+    harnesses. The gestures are <strong>not interchangeable</strong> — the same key
     means different things in different tools.
   </p>
 </header>
@@ -1159,16 +1177,19 @@ footer{
   <div class="branches">
     <div class="branch is-steer"><span class="who">Claude Code</span><span class="what">steers the run</span></div>
     <div class="branch is-steer"><span class="who">Codex</span><span class="what">steers the run</span></div>
+    <div class="branch is-queue"><span class="who">DeepSeek Harness</span><span class="what">queues a follow-up</span></div>
     <div class="branch is-stop"><span class="who">Hermes</span><span class="what">interrupts the run</span></div>
     <div class="branch is-steer"><span class="who">Pi</span><span class="what">steers the run</span></div>
     <div class="branch is-queue"><span class="who">Grok Build</span><span class="what">queues a follow-up</span></div>
+    <div class="branch is-none"><span class="who">Goose</span><span class="what">has no busy prompt</span></div>
     <div class="branch is-steer"><span class="who">OpenCode</span><span class="what">steers the run</span></div>
     <div class="branch is-steer"><span class="who">OpenClaw</span><span class="what">steers the run</span></div>
   </div>
 
   <p class="thesis-foot">
-    Five of the seven steer. Grok Build queues a separate follow-up turn by default;
-    Hermes interrupts the active run. OpenClaw used to queue too, but changed its
+    Five of the nine steer. DeepSeek Harness and Grok Build queue separate follow-up
+    turns by default; Hermes interrupts the active run. The Goose CLI only reads prompts between runs,
+    so mid-run Enter is not a control. OpenClaw used to queue too, but changed its
     shipped default to steering in later releases. That is why this card exists.
   </p>
 </section>
@@ -1177,6 +1198,10 @@ footer{
   <div class="legend-item">
     <span class="key" aria-hidden="true">Esc</span>
     <span class="txt"><b>A key</b>Press it. Nothing to type.</span>
+  </div>
+  <div class="legend-item">
+    <span class="ui" aria-hidden="true">Stop</span>
+    <span class="txt"><b>A UI control</b>Click it in the named graphical surface.</span>
   </div>
   <div class="legend-item">
     <span class="cmd" aria-hidden="true">/queue</span>
@@ -1215,7 +1240,7 @@ footer{
 <section class="second" aria-labelledby="fleet-h">
   <h2 class="second-h" id="fleet-h">When it hands the work to someone else</h2>
   <p class="second-deck">
-    Six of the seven ship subagents, and those six spawn them the same way:
+    Eight of the nine ship subagents, and those eight spawn them the same way:
     <strong>the model decides</strong>. Pi deliberately leaves subagents to extensions.
     What separates the tools is what happens next — whether you can watch a child
     work, or only read what it chose to tell you when it was done.
@@ -1234,7 +1259,7 @@ footer{
   <div class="foot-grid">
     <div>
       <h2>Before you rely on this</h2>
-      <p>Compaction is lossy summarization. All seven tools may drop low-priority
+      <p>Compaction is lossy summarization. All nine tools may drop low-priority
       history when they compact. Put durable repository rules in
       <code>AGENTS.md</code>, <code>CLAUDE.md</code>, or the tool's equivalent
       rather than trusting chat history to survive.</p>
@@ -1252,7 +1277,7 @@ footer{
   </div>
   <div class="colophon">
     <span>Every cell read from an installed build or a version-matched bundled doc</span>
-    <span>Verified 2026-08-17</span>
+    <span>Verified 2026-08-22</span>
   </div>
 </footer>
 
@@ -1264,7 +1289,7 @@ footer{
    Every cell was read from an installed build or a version-matched
    bundled doc. Correct the card here and nowhere else.
 
-   t   type of object:  key | cmd | mode | none
+   t   type of object:  key | ui | cmd | mode | auto | none
    g   the literal gesture shown in the grid
    sub small caption under the gesture
    v   verification:    doc | local | ver
@@ -1286,9 +1311,11 @@ const OPS = [
 const CODEBASES = {
   "Claude Code": { open:false, license:"Proprietary", href:"https://github.com/anthropics/claude-code/blob/main/LICENSE.md" },
   "Codex":       { open:true,  license:"Apache-2.0", href:"https://github.com/openai/codex" },
+  "DeepSeek Harness": { open:true, license:"MIT", href:"https://github.com/deepseek-ai/deepseek-harness" },
   "Hermes":      { open:true,  license:"MIT",        href:"https://github.com/NousResearch/hermes-agent" },
   "Pi":          { open:true,  license:"MIT",        href:"https://github.com/earendil-works/pi" },
   "Grok Build":  { open:true,  license:"Apache-2.0", href:"https://github.com/xai-org/grok-build" },
+  "Goose":       { open:true,  license:"Apache-2.0", href:"https://github.com/aaif-goose/goose" },
   "OpenCode":    { open:true,  license:"MIT",        href:"https://github.com/anomalyco/opencode" },
   "OpenClaw":    { open:true,  license:"MIT",        href:"https://github.com/openclaw/openclaw" }
 };
@@ -1337,6 +1364,28 @@ const AGENTS = [
         d:"No native /loop in this CLI. Use /goal for outcome-driven repetition, or an external scheduler or Codex automation for timed work." },
       { t:"cmd", g:"/compact", sub:"then confirm", v:"doc",
         d:"Run /compact, then confirm. No focus argument is documented for this version." }
+    ]
+  },
+  {
+    name:"DeepSeek Harness", ver:"0.1.1-rc.2", id:"deepseek",
+    cells:[
+      { t:"ui", g:"Stop", sub:"Web app · then send the replacement", v:"doc",
+        d:"In the shipped Web app, click Stop generating. It cancels the active turn while preserving pending Queue messages; submit the replacement after the stop settles. The dsh command itself has no interactive terminal composer: dsh web launches the browser surface, while the headless profile runs one task and exits.",
+        w:"Ctrl+C stops the dsh profile process. It is not the in-conversation interrupt." },
+      { t:"key", g:"Enter", sub:"Web app default · FIFO Queue", v:"doc",
+        d:"While a primary session is running, type the follow-up and press Enter. The default ui-conversation.busyEnter setting is Queue, so the message waits as a separate next turn. The Queue dock lets you edit, remove, or explicitly steer each waiting message; Cmd/Ctrl+Enter performs the other busy behavior.",
+        w:"The send button also queues. An addressed continuable subagent is Queue-only, so neither Enter gesture steers its current turn." },
+      { t:"key", g:"Cmd/Ctrl+Enter", sub:"Web app · swap with Enter in Settings", v:"doc",
+        d:"With the shipped default, Cmd/Ctrl+Enter steers the message into the running primary session at its next step boundary. Set General → Enter behavior while busy to Steer to swap plain Enter and the modified gesture. With an empty draft, Cmd/Ctrl+Enter steers every still-queued message in FIFO order.",
+        w:"Composer steering is best effort. If the current step window closes before admission, Harness preserves the message by queuing it for the next turn." },
+      { t:"cmd", g:"/goal", sub:"Web app · edit · pause · resume · clear", v:"doc",
+        d:"/goal <objective> creates and arms a durable same-session objective. Bare /goal shows its phase, activation, and round count; /goal edit, /goal pause, /goal resume, and /goal clear manage it. An unfinished goal must be edited or cleared explicitly rather than silently replaced.",
+        w:"Of the shipped profiles, only Web exposes /goal through a command adapter. The headless profile has no slash-command surface." },
+      { t:"none", sub:"no shipped /loop · Schedule is opt-in", v:"doc",
+        d:"The shipped base has no /loop and does not mount Schedule. A custom profile can enable the first-party Schedule plugin, whose model-facing schedule_create tool supports fixed-rate every_seconds intervals of at least five minutes. The shipped Standard and Code presets also expose ralph for fresh-agent outcome loops, but Ralph is foreground and not timer-based." },
+      { t:"cmd", g:"/compact", sub:"Web app · idle only · no arguments", v:"doc",
+        d:"Run argument-free /compact while the agent is idle. It summarizes one useful balanced older span, reports the replaced history-item count, and leaves newer queued prompts waiting until the durability checkpoint completes. Automatic pressure compaction remains available on surfaces without a command adapter.",
+        w:"A busy /compact is refused rather than queued, and this command accepts no focus or range argument." }
     ]
   },
   {
@@ -1411,6 +1460,30 @@ const AGENTS = [
     ]
   },
   {
+    name:"Goose", ver:"1.47.0", id:"goose",
+    cells:[
+      { t:"key", g:"Ctrl+C", sub:"interrupt, then type the replacement", v:"doc",
+        d:"Press Ctrl+C while Goose is processing. It cancels the current request, returns control to the prompt, and asks what you want it to do; type the replacement and press Enter as a separate step.",
+        w:"At an idle prompt Ctrl+C is context-sensitive: it clears a nonempty draft, while an empty prompt uses it to exit the session. The interrupt behavior applies only while a request is active." },
+      { t:"none", sub:"CLI has no message queue", v:"doc",
+        d:"The Goose Desktop app can queue messages, but the CLI cannot. Its line editor is not active while a request runs, so there is no supported way to submit several prompts as separate later turns.",
+        w:"Do not treat terminal type-ahead as a Goose queue. The CLI has no queue cards, ordering controls, or queue lifecycle." },
+      { t:"none", sub:"interrupt first with Ctrl+C", v:"local",
+        d:"The CLI exposes no in-flight steering submission. Interrupt with Ctrl+C, wait for the prompt to return, then submit the correction; that starts from the interruption point rather than injecting guidance at the next tool boundary.",
+        n:"Verified in the 1.47.0 CLI control loop: while the agent response streams, stdin is used only for the Ctrl+C signal. The next prompt is read after processing stops." },
+      { t:"cmd", g:"/goal", sub:"off · clear · none · stronger /grind", v:"local",
+        d:"/goal <description> sets an objective and starts working immediately. Before a tool-free finish, Goose adds a hidden check asking whether the goal is fully met and continues if work remains. Bare /goal shows the current objective; /goal off, clear, or none clears it. /grind uses the same syntax but keeps nudging until the session's max-turns limit.",
+        w:"Goal state belongs to the running agent instance; it is not durable session metadata restored after restarting the CLI.",
+        x:"/goal Get the test suite green without changing the public API" },
+      { t:"none", sub:"use goose schedule", v:"doc",
+        d:"No native /loop command. Goose's scheduler can run a recipe repeatedly from a 5-, 6-, or 7-field cron expression; goose schedule list, remove, and run-now manage it.",
+        x:'goose schedule add \\\n  --schedule-id deploy-check \\\n  --cron "*/5 * * * *" \\\n  --recipe-source deploy-check.yaml' },
+      { t:"cmd", g:"/compact", sub:"confirm · auto at 80%", v:"doc",
+        d:"/compact asks for confirmation, then summarizes the active conversation. /summarize remains a deprecated alias. Goose also compacts automatically at 80 percent of the model context limit by default; GOOSE_AUTO_COMPACT_THRESHOLD changes or disables that threshold.",
+        w:"/compact does not accept preservation instructions in this build. Customize the compaction.md prompt template if you need different summarization behavior." }
+    ]
+  },
+  {
     name:"OpenCode", ver:"1.18.5", id:"opencode",
     cells:[
       { t:"key", g:"Esc", sub:"one press", v:"local",
@@ -1471,6 +1544,20 @@ const SOURCES = [
   { agent:"Codex", links:[
     ["Developer commands and interactive shortcuts","https://learn.chatgpt.com/docs/developer-commands?surface=cli"],
     ["Source code (Apache-2.0)","https://github.com/openai/codex"] ] },
+  { agent:"DeepSeek Harness", links:[
+    ["Product overview and quickstart","https://www.deepseek.com/harness/en/"],
+    ["CLI profiles and headless behavior","https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.1.1-rc.2/apps/cli/reference/README.md"],
+    ["Web queue and steering controls","https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.1.1-rc.2/packages/client/ui-conversation/README.md"],
+    ["Same-session /goal command","https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.1.1-rc.2/packages/goal/command-goal/README.md"],
+    ["Opt-in Schedule reminders","https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.1.1-rc.2/packages/schedule/schedule/README.md"],
+    ["Ralph fresh-agent loop","https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.1.1-rc.2/packages/workflow/tool-ralph/README.md"],
+    ["Manual /compact command","https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.1.1-rc.2/packages/compaction/command-compact/README.md"],
+    ["Subagent delegation","https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.1.1-rc.2/packages/subagent/tool-subagent/README.md"],
+    ["Subagent controls","https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.1.1-rc.2/packages/subagent/tool-subagent-control/README.md"],
+    ["Agent-loop concurrency","https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.1.1-rc.2/packages/core/agent-loop/README.md"],
+    ["Web subagent navigation","https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.1.1-rc.2/packages/client/ui-subagent/README.md"],
+    ["Agent preset authoring","https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.1.1-rc.2/packages/preset/agent-presets/README.md"],
+    ["Source at dsh-v0.1.1-rc.2 (MIT)","https://github.com/deepseek-ai/deepseek-harness/tree/dsh-v0.1.1-rc.2"] ] },
   { agent:"Hermes", links:[
     ["Slash commands reference","https://hermes-agent.nousresearch.com/docs/reference/slash-commands"],
     ["Persistent goals","https://hermes-agent.nousresearch.com/docs/user-guide/features/goals"],
@@ -1486,6 +1573,15 @@ const SOURCES = [
     ["Modes and commands","https://docs.x.ai/build/modes-and-commands"],
     ["CLI reference","https://docs.x.ai/build/cli/reference"],
     ["Source code and bundled guide (Apache-2.0)","https://github.com/xai-org/grok-build"] ] },
+  { agent:"Goose", links:[
+    ["Installation and provider setup","https://goose-docs.ai/docs/getting-started/installation/"],
+    ["CLI commands and keyboard controls","https://goose-docs.ai/docs/guides/goose-cli-commands/"],
+    ["In-session actions and CLI queue limitation","https://goose-docs.ai/docs/guides/sessions/in-session-actions/"],
+    ["Smart context management","https://goose-docs.ai/docs/guides/sessions/smart-context-management/"],
+    ["Reusable and scheduled recipes","https://goose-docs.ai/docs/guides/recipes/session-recipes/"],
+    ["Subagents","https://goose-docs.ai/docs/guides/context-engineering/subagents/"],
+    ["Environment variables","https://goose-docs.ai/docs/guides/environment-variables/"],
+    ["Source at v1.47.0 (Apache-2.0)","https://github.com/aaif-goose/goose/tree/v1.47.0"] ] },
   { agent:"OpenCode", links:[
     ["TUI commands","https://opencode.ai/docs/tui/"],
     ["Keybindings","https://opencode.ai/docs/keybinds/"],
@@ -1502,8 +1598,8 @@ const SOURCES = [
 ];
 
 /* ═══════════════════════════════════════════════════════════════
-   TABLE TWO — subagents. Same seven tools, same cell grammar.
-   Six spawn on the model's judgement; Pi leaves the capability
+   TABLE TWO — subagents. Same nine tools, same cell grammar.
+   Eight spawn on the model's judgement; Pi leaves the capability
    to extensions. They diverge on whether you can watch it happen.
    ═══════════════════════════════════════════════════════════════ */
 
@@ -1559,6 +1655,26 @@ const FLEET = [
         w:"/stop is not the subagent control here. In this build it is “stop all background terminals”, which is the same trap the first table records for the foreground run." },
       { t:"mode", g:"default_subagent_model", sub:"+ reasoning effort", v:"local",
         d:"default_subagent_model and default_subagent_reasoning_effort decide what sub-agents run as, so you can keep the parent expensive and the children cheap." }
+    ]
+  },
+  {
+    name:"DeepSeek Harness", ver:"0.1.1-rc.2", id:"fdeepseek",
+    cells:[
+      { t:"auto", g:"subagent", sub:"fresh · continuable background", v:"doc",
+        d:"The Standard and Code presets expose a model-invoked subagent tool. It starts a fresh child in its own durable session, with the same workspace and model by default but none of the parent's conversation; omitted run_in_background returns a child id immediately. A separate subagent_fork tool is available when completed parent turns should seed the child." },
+      { t:"mode", g:"maxParallelToolCalls", sub:"launch pool default 10 · depth 3", v:"doc",
+        d:"Harness exposes no session-wide cap on simultaneously active continuable children. Concurrency-safe delegation calls in one model step start through the agent loop's rolling pool, whose maxParallelToolCalls default is 10; children can outlive that launch group. Each delegation tool's independent maxDepth default is 3.",
+        w:"maxParallelToolCalls caps concurrent tool bodies, not the total durable child roster." },
+      { t:"auto", g:"list_agents", sub:"or the Web subagent tree", v:"doc",
+        d:"The model-facing list_agents tool returns continuable children as running, idle, or ready, and scope: descendants walks the full tree. In the Web app, the header's N subagents control opens a nested catalog containing both continuable and one-shot children, their running state, token usage, and active duration." },
+      { t:"ui", g:"N subagents", sub:"Web app · open the durable transcript", v:"doc",
+        d:"Open the subagent count in the Web header and select a child. Harness navigates into that child's complete durable conversation, with nested lineage controls for moving among parents, siblings, and descendants. One-shot records are read-only; a continuable child can receive later turns." },
+      { t:"ui", g:"Stop", sub:"inside the child · or interrupt_agent", v:"doc",
+        d:"Navigate into a running continuable child and click Stop, or let an ancestor call interrupt_agent with its id. Only that child's current turn is cancelled: queued follow-ups stay parked, descendants continue, and the durable child remains available for a later message.",
+        w:"send_message is follow-up, not steering. If the child is busy, it waits for a later FIFO turn." },
+      { t:"mode", g:"agent.cordis.yml", sub:"copy a preset · load-time child policy", v:"doc",
+        d:"Harness does not use one Markdown definition per child. Duplicate a shipped agent preset, then edit its agent.cordis.yml composition. Each subagent tool instance fixes a provider and tool name and can set the child's provider, model, max tokens, persona, tool filter, and depth cap; use another distinctly named instance for another child policy.",
+        w:"The model chooses the description, prompt, and background flag at call time, but not an arbitrary provider or model unless your composition exposes an instance configured for it." }
     ]
   },
   {
@@ -1625,6 +1741,28 @@ const FLEET = [
       { t:"mode", g:".grok/agents/*.md", sub:"or /config-agents", v:"local",
         d:"Agent definition files set a child's model, tools, prompt, and skills; project definitions live in .grok/agents and user definitions in ~/.grok/agents. /config-agents, aliased as /agents, manages them. Per-type models live under [subagents.models], while .grok/roles/*.toml and .grok/personas/*.toml add capability defaults and behavioral overlays.",
         w:"/agents is definition management here, not the live task roster; use /tasks for running children." }
+    ]
+  },
+  {
+    name:"Goose", ver:"1.47.0", id:"fgoose",
+    cells:[
+      { t:"auto", g:"delegate", sub:"sync or async · Summon", v:"doc",
+        d:"Model-invoked through the Summon platform extension, which ships enabled by default. Goose can decide to delegate in Auto mode, or you can ask for a subagent in natural language and name an agent or recipe. delegate runs synchronously by default; async: true returns a task id immediately so the parent can continue working.",
+        w:"Subagents are disabled in manual approval, smart approval, and chat-only modes, and a Goose subagent cannot delegate again." },
+      { t:"mode", g:"GOOSE_MAX_BACKGROUND_TASKS", sub:"default 5 · async tasks only", v:"doc",
+        d:"The environment or config value caps concurrent async background delegates at 5 by default; a sixth spawn is rejected until one finishes. GOOSE_SUBAGENT_MAX_TURNS separately defaults each child to 25 turns, and delegate(max_turns:) or a recipe setting overrides it.",
+        n:"The concurrency cap applies to Summon's background task map, not to an ordinary synchronous delegate call." },
+      { t:"auto", g:"Background tasks", sub:"kept in the model's context", v:"local",
+        d:"Each async delegate returns a session-shaped task id. Goose automatically receives a Background tasks roster containing running, completed, and failed tasks with elapsed time, turns, and idle time, so you can ask it what is still active; there is no user-facing /tasks command.",
+        w:"Uncollected completed results expire from this in-memory roster after 10 minutes by default. GOOSE_COMPLETED_TASK_TTL_SECS changes the window." },
+      { t:"auto", g:"load(peek: true)", sub:"plus live inline tool calls", v:"local",
+        d:"Subagent tool calls stream into the CLI inline with a subagent id, tool name, and extension. For a background child, Goose can call load(source: <id>, peek: true) without blocking to report status, elapsed time, turns, idle time, and buffered tool activity; plain load waits and replays the full result stream." },
+      { t:"auto", g:"load(cancel: true)", sub:"one background child", v:"local",
+        d:"Ask Goose to call load(source: <id>, cancel: true). It cancels that background child's token, waits up to five seconds for a clean stop, then aborts the task if necessary and returns whatever output was produced.",
+        w:"Ctrl+C interrupts the foreground parent request, but async delegates use independent cancellation tokens and continue until explicitly cancelled or the Summon client shuts down." },
+      { t:"mode", g:".goose/agents/*.md", sub:"recipes also work", v:"local",
+        d:"A Markdown agent definition uses YAML frontmatter for name, description, and optional model, followed by its prompt. Goose also discovers compatible .agents/agents and .claude/agents directories. Recipes can define instructions, extensions, settings, parameters, and sub-recipes; provider, model, extensions, temperature, max turns, context, and working directory can also be overridden per delegate call.",
+        w:"Tool access is not declared in the Markdown agent frontmatter. Restrict it through recipe extensions or the delegate call's extensions list." }
     ]
   },
   {

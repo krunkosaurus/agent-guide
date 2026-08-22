@@ -1,6 +1,6 @@
 # Agent control reference
 
-Verified 2026-08-17. Every cell read from a running build or a version-matched
+Verified 2026-08-22. Every cell read from a running build or a version-matched
 bundled doc. Each row is pinned to the version beside it — check your own build
 before trusting a gesture.
 
@@ -12,25 +12,30 @@ before trusting a gesture.
 | --- | --- |
 | Claude Code | `2.1.220` |
 | Codex | `0.145.0` |
+| DeepSeek Harness | `0.1.1-rc.2` |
 | Hermes | `0.19.0` |
 | Pi | `0.84.2` |
 | Grok Build | `1.0.4` |
+| Goose | `1.47.0` |
 | OpenCode | `1.18.5` |
 | OpenClaw | `2026.7.1-2` |
 
 ## What Enter actually does
 
-Press Enter while the agent is working: five of the seven steer the run in
-flight, Grok Build queues a follow-up, and Hermes aborts it. Those differences
-are why this table exists.
+Press Enter while the agent is working: five of the nine steer the run in
+flight, DeepSeek Harness and Grok Build queue a follow-up, Hermes interrupts
+it, and the Goose CLI has no mid-run submission. Those differences are why
+this table exists.
 
 | Agent | Cancel & override | Queue | Steer | Goal | Loop | Compact | Open source? |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Claude Code** | `Esc` | — | `Enter` | `/goal` | `/loop 5m` | `/compact` | [No](https://github.com/anthropics/claude-code/blob/main/LICENSE.md) · Proprietary |
 | **Codex** | `Esc` | `Tab` | `Enter` | `/goal` | — | `/compact` | [Yes](https://github.com/openai/codex) · Apache-2.0 |
+| **DeepSeek Harness** | `Stop` | `Enter` | `Cmd/Ctrl+Enter` | `/goal` | — | `/compact` | [Yes](https://github.com/deepseek-ai/deepseek-harness) · MIT |
 | **Hermes** | `Enter` | `/queue` | `/steer` | `/goal` | — | `/compress` | [Yes](https://github.com/NousResearch/hermes-agent) · MIT |
 | **Pi** | `Esc` | `Alt+Enter` | `Enter` | — | — | `/compact` | [Yes](https://github.com/earendil-works/pi) · MIT |
 | **Grok Build** | `Ctrl+Enter` | `Enter` | `follow_up_behavior = "steer"` | `/goal` | `/loop 5m` | `/compact` | [Yes](https://github.com/xai-org/grok-build) · Apache-2.0 |
+| **Goose** | `Ctrl+C` | — | — | `/goal` | — | `/compact` | [Yes](https://github.com/aaif-goose/goose) · Apache-2.0 |
 | **OpenCode** | `Esc` | — | `Enter` | — | — | `/compact` | [Yes](https://github.com/anomalyco/opencode) · MIT |
 | **OpenClaw** | `/queue interrupt` | `/queue followup` | `/steer` | `/goal` | — | `/compact` | [Yes](https://github.com/openclaw/openclaw) · MIT |
 
@@ -156,6 +161,54 @@ No native /loop in this CLI. Use /goal for outcome-driven repetition, or an exte
 *then confirm*
 
 Run /compact, then confirm. No focus argument is documented for this version.
+
+### DeepSeek Harness `0.1.1-rc.2`
+
+#### Cancel & override: `Stop`
+
+*Web app · then send the replacement*
+
+In the shipped Web app, click Stop generating. It cancels the active turn while preserving pending Queue messages; submit the replacement after the stop settles. The dsh command itself has no interactive terminal composer: dsh web launches the browser surface, while the headless profile runs one task and exits.
+
+> **Trap.** Ctrl+C stops the dsh profile process. It is not the in-conversation interrupt.
+
+#### Queue: `Enter`
+
+*Web app default · FIFO Queue*
+
+While a primary session is running, type the follow-up and press Enter. The default ui-conversation.busyEnter setting is Queue, so the message waits as a separate next turn. The Queue dock lets you edit, remove, or explicitly steer each waiting message; Cmd/Ctrl+Enter performs the other busy behavior.
+
+> **Trap.** The send button also queues. An addressed continuable subagent is Queue-only, so neither Enter gesture steers its current turn.
+
+#### Steer: `Cmd/Ctrl+Enter`
+
+*Web app · swap with Enter in Settings*
+
+With the shipped default, Cmd/Ctrl+Enter steers the message into the running primary session at its next step boundary. Set General → Enter behavior while busy to Steer to swap plain Enter and the modified gesture. With an empty draft, Cmd/Ctrl+Enter steers every still-queued message in FIFO order.
+
+> **Trap.** Composer steering is best effort. If the current step window closes before admission, Harness preserves the message by queuing it for the next turn.
+
+#### Goal: `/goal`
+
+*Web app · edit · pause · resume · clear*
+
+/goal <objective> creates and arms a durable same-session objective. Bare /goal shows its phase, activation, and round count; /goal edit, /goal pause, /goal resume, and /goal clear manage it. An unfinished goal must be edited or cleared explicitly rather than silently replaced.
+
+> **Trap.** Of the shipped profiles, only Web exposes /goal through a command adapter. The headless profile has no slash-command surface.
+
+#### Loop: no native support
+
+*no shipped /loop · Schedule is opt-in*
+
+The shipped base has no /loop and does not mount Schedule. A custom profile can enable the first-party Schedule plugin, whose model-facing schedule_create tool supports fixed-rate every_seconds intervals of at least five minutes. The shipped Standard and Code presets also expose ralph for fresh-agent outcome loops, but Ralph is foreground and not timer-based.
+
+#### Compact: `/compact`
+
+*Web app · idle only · no arguments*
+
+Run argument-free /compact while the agent is idle. It summarizes one useful balanced older span, reports the replaced history-item count, and leaves newer queued prompts waiting until the durability checkpoint completes. Automatic pressure compaction remains available on surfaces without a command adapter.
+
+> **Trap.** A busy /compact is refused rather than queued, and this command accepts no focus or range argument.
 
 ### Hermes `0.19.0`
 
@@ -335,6 +388,65 @@ follow_up_behavior = "steer"
 /compact retain decisions, test results, and unfinished work
 ```
 
+### Goose `1.47.0`
+
+#### Cancel & override: `Ctrl+C`
+
+*interrupt, then type the replacement*
+
+Press Ctrl+C while Goose is processing. It cancels the current request, returns control to the prompt, and asks what you want it to do; type the replacement and press Enter as a separate step.
+
+> **Trap.** At an idle prompt Ctrl+C is context-sensitive: it clears a nonempty draft, while an empty prompt uses it to exit the session. The interrupt behavior applies only while a request is active.
+
+#### Queue: no native support
+
+*CLI has no message queue*
+
+The Goose Desktop app can queue messages, but the CLI cannot. Its line editor is not active while a request runs, so there is no supported way to submit several prompts as separate later turns.
+
+> **Trap.** Do not treat terminal type-ahead as a Goose queue. The CLI has no queue cards, ordering controls, or queue lifecycle.
+
+#### Steer: no native support — *verified in build*
+
+*interrupt first with Ctrl+C*
+
+The CLI exposes no in-flight steering submission. Interrupt with Ctrl+C, wait for the prompt to return, then submit the correction; that starts from the interruption point rather than injecting guidance at the next tool boundary.
+
+> **Note.** Verified in the 1.47.0 CLI control loop: while the agent response streams, stdin is used only for the Ctrl+C signal. The next prompt is read after processing stops.
+
+#### Goal: `/goal` — *verified in build*
+
+*off · clear · none · stronger /grind*
+
+/goal <description> sets an objective and starts working immediately. Before a tool-free finish, Goose adds a hidden check asking whether the goal is fully met and continues if work remains. Bare /goal shows the current objective; /goal off, clear, or none clears it. /grind uses the same syntax but keeps nudging until the session's max-turns limit.
+
+> **Trap.** Goal state belongs to the running agent instance; it is not durable session metadata restored after restarting the CLI.
+
+```text
+/goal Get the test suite green without changing the public API
+```
+
+#### Loop: no native support
+
+*use goose schedule*
+
+No native /loop command. Goose's scheduler can run a recipe repeatedly from a 5-, 6-, or 7-field cron expression; goose schedule list, remove, and run-now manage it.
+
+```text
+goose schedule add \
+  --schedule-id deploy-check \
+  --cron "*/5 * * * *" \
+  --recipe-source deploy-check.yaml
+```
+
+#### Compact: `/compact`
+
+*confirm · auto at 80%*
+
+/compact asks for confirmation, then summarizes the active conversation. /summarize remains a deprecated alias. Goose also compacts automatically at 80 percent of the model context limit by default; GOOSE_AUTO_COMPACT_THRESHOLD changes or disables that threshold.
+
+> **Trap.** /compact does not accept preservation instructions in this build. Customize the compaction.md prompt template if you need different summarization behavior.
+
 ### OpenCode `1.18.5`
 
 #### Cancel & override: `Esc` — *verified in build*
@@ -450,18 +562,20 @@ openclaw cron add \
 
 ## When it hands the work to someone else
 
-Six of the seven ship subagents, and those six spawn them the same way: the
-model decides. Pi deliberately leaves subagents to extensions. What separates
-the tools is whether you can watch a child work, or only read what it chose to
-report when done.
+Eight of the nine ship subagents, and those eight spawn them the same way:
+the model decides. Pi deliberately leaves subagents to extensions. What
+separates the tools is whether you can watch a child work, or only read what it
+chose to report when done.
 
 | Agent | Spawn | Concurrency | Roster | Inspect | Stop | Define | Open source? |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Claude Code** | `Task tool` | `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` | `/tasks` | `/tasks` | `/tasks` | `.claude/agents/*.md` | [No](https://github.com/anthropics/claude-code/blob/main/LICENSE.md) · Proprietary |
 | **Codex** | `spawn_agent` | `multi_agent.max_concurrent_subagents` | `/agent` | `/agent` | `close_agent` | `default_subagent_model` | [Yes](https://github.com/openai/codex) · Apache-2.0 |
+| **DeepSeek Harness** | `subagent` | `maxParallelToolCalls` | `list_agents` | `N subagents` | `Stop` | `agent.cordis.yml` | [Yes](https://github.com/deepseek-ai/deepseek-harness) · MIT |
 | **Hermes** | `delegate_task` | `delegation.max_concurrent_children` | `/agents` | `tail -f` | `/stop` | `delegate_task(model:)` | [Yes](https://github.com/NousResearch/hermes-agent) · MIT |
 | **Pi** | — | — | — | `Ctrl+O` | `Ctrl+C` | `.pi/agents/*.md` | [Yes](https://github.com/earendil-works/pi) · MIT |
 | **Grok Build** | `spawn_subagent` | `subagents.max_concurrent` | `/tasks` | `Enter` | `x` | `.grok/agents/*.md` | [Yes](https://github.com/xai-org/grok-build) · Apache-2.0 |
+| **Goose** | `delegate` | `GOOSE_MAX_BACKGROUND_TASKS` | `Background tasks` | `load(peek: true)` | `load(cancel: true)` | `.goose/agents/*.md` | [Yes](https://github.com/aaif-goose/goose) · Apache-2.0 |
 | **OpenCode** | `Task tool` | — | `→ / ←` | `↑` | `Esc` | `opencode agent create` | [Yes](https://github.com/anomalyco/opencode) · MIT |
 | **OpenClaw** | `sessions_spawn` | `agents.defaults.subagents.maxConcurrent` | `/subagents list` | `/subagents log` | `/stop` | `agents.defaults.subagents.model` | [Yes](https://github.com/openclaw/openclaw) · MIT |
 
@@ -570,6 +684,50 @@ close_agent is described as close, shutdown, or stop against an agent or subagen
 *+ reasoning effort*
 
 default_subagent_model and default_subagent_reasoning_effort decide what sub-agents run as, so you can keep the parent expensive and the children cheap.
+
+### DeepSeek Harness `0.1.1-rc.2`
+
+#### Spawn: `subagent` *(model-invoked)*
+
+*fresh · continuable background*
+
+The Standard and Code presets expose a model-invoked subagent tool. It starts a fresh child in its own durable session, with the same workspace and model by default but none of the parent's conversation; omitted run_in_background returns a child id immediately. A separate subagent_fork tool is available when completed parent turns should seed the child.
+
+#### Concurrency: `maxParallelToolCalls`
+
+*launch pool default 10 · depth 3*
+
+Harness exposes no session-wide cap on simultaneously active continuable children. Concurrency-safe delegation calls in one model step start through the agent loop's rolling pool, whose maxParallelToolCalls default is 10; children can outlive that launch group. Each delegation tool's independent maxDepth default is 3.
+
+> **Trap.** maxParallelToolCalls caps concurrent tool bodies, not the total durable child roster.
+
+#### Roster: `list_agents` *(model-invoked)*
+
+*or the Web subagent tree*
+
+The model-facing list_agents tool returns continuable children as running, idle, or ready, and scope: descendants walks the full tree. In the Web app, the header's N subagents control opens a nested catalog containing both continuable and one-shot children, their running state, token usage, and active duration.
+
+#### Inspect: `N subagents`
+
+*Web app · open the durable transcript*
+
+Open the subagent count in the Web header and select a child. Harness navigates into that child's complete durable conversation, with nested lineage controls for moving among parents, siblings, and descendants. One-shot records are read-only; a continuable child can receive later turns.
+
+#### Stop: `Stop`
+
+*inside the child · or interrupt_agent*
+
+Navigate into a running continuable child and click Stop, or let an ancestor call interrupt_agent with its id. Only that child's current turn is cancelled: queued follow-ups stay parked, descendants continue, and the durable child remains available for a later message.
+
+> **Trap.** send_message is follow-up, not steering. If the child is busy, it waits for a later FIFO turn.
+
+#### Define: `agent.cordis.yml`
+
+*copy a preset · load-time child policy*
+
+Harness does not use one Markdown definition per child. Duplicate a shipped agent preset, then edit its agent.cordis.yml composition. Each subagent tool instance fixes a provider and tool name and can set the child's provider, model, max tokens, persona, tool filter, and depth cap; use another distinctly named instance for another child policy.
+
+> **Trap.** The model chooses the description, prompt, and background flag at call time, but not an arbitrary provider or model unless your composition exposes an instance configured for it.
 
 ### Hermes `0.19.0`
 
@@ -722,6 +880,54 @@ Agent definition files set a child's model, tools, prompt, and skills; project d
 
 > **Trap.** /agents is definition management here, not the live task roster; use /tasks for running children.
 
+### Goose `1.47.0`
+
+#### Spawn: `delegate` *(model-invoked)*
+
+*sync or async · Summon*
+
+Model-invoked through the Summon platform extension, which ships enabled by default. Goose can decide to delegate in Auto mode, or you can ask for a subagent in natural language and name an agent or recipe. delegate runs synchronously by default; async: true returns a task id immediately so the parent can continue working.
+
+> **Trap.** Subagents are disabled in manual approval, smart approval, and chat-only modes, and a Goose subagent cannot delegate again.
+
+#### Concurrency: `GOOSE_MAX_BACKGROUND_TASKS`
+
+*default 5 · async tasks only*
+
+The environment or config value caps concurrent async background delegates at 5 by default; a sixth spawn is rejected until one finishes. GOOSE_SUBAGENT_MAX_TURNS separately defaults each child to 25 turns, and delegate(max_turns:) or a recipe setting overrides it.
+
+> **Note.** The concurrency cap applies to Summon's background task map, not to an ordinary synchronous delegate call.
+
+#### Roster: `Background tasks` *(model-invoked)* — *verified in build*
+
+*kept in the model's context*
+
+Each async delegate returns a session-shaped task id. Goose automatically receives a Background tasks roster containing running, completed, and failed tasks with elapsed time, turns, and idle time, so you can ask it what is still active; there is no user-facing /tasks command.
+
+> **Trap.** Uncollected completed results expire from this in-memory roster after 10 minutes by default. GOOSE_COMPLETED_TASK_TTL_SECS changes the window.
+
+#### Inspect: `load(peek: true)` *(model-invoked)* — *verified in build*
+
+*plus live inline tool calls*
+
+Subagent tool calls stream into the CLI inline with a subagent id, tool name, and extension. For a background child, Goose can call load(source: <id>, peek: true) without blocking to report status, elapsed time, turns, idle time, and buffered tool activity; plain load waits and replays the full result stream.
+
+#### Stop: `load(cancel: true)` *(model-invoked)* — *verified in build*
+
+*one background child*
+
+Ask Goose to call load(source: <id>, cancel: true). It cancels that background child's token, waits up to five seconds for a clean stop, then aborts the task if necessary and returns whatever output was produced.
+
+> **Trap.** Ctrl+C interrupts the foreground parent request, but async delegates use independent cancellation tokens and continue until explicitly cancelled or the Summon client shuts down.
+
+#### Define: `.goose/agents/*.md` — *verified in build*
+
+*recipes also work*
+
+A Markdown agent definition uses YAML frontmatter for name, description, and optional model, followed by its prompt. Goose also discovers compatible .agents/agents and .claude/agents directories. Recipes can define instructions, extensions, settings, parameters, and sub-recipes; provider, model, extensions, temperature, max turns, context, and working directory can also be overridden per delegate call.
+
+> **Trap.** Tool access is not declared in the Markdown agent frontmatter. Restrict it through recipe extensions or the delegate call's extensions list.
+
 ### OpenCode `1.18.5`
 
 #### Spawn: `Task tool` *(model-invoked)* — *verified in build*
@@ -834,6 +1040,22 @@ agents.defaults.subagents = {
 - [Developer commands and interactive shortcuts](https://learn.chatgpt.com/docs/developer-commands?surface=cli)
 - [Source code (Apache-2.0)](https://github.com/openai/codex)
 
+**DeepSeek Harness**
+
+- [Product overview and quickstart](https://www.deepseek.com/harness/en/)
+- [CLI profiles and headless behavior](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.1.1-rc.2/apps/cli/reference/README.md)
+- [Web queue and steering controls](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.1.1-rc.2/packages/client/ui-conversation/README.md)
+- [Same-session /goal command](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.1.1-rc.2/packages/goal/command-goal/README.md)
+- [Opt-in Schedule reminders](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.1.1-rc.2/packages/schedule/schedule/README.md)
+- [Ralph fresh-agent loop](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.1.1-rc.2/packages/workflow/tool-ralph/README.md)
+- [Manual /compact command](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.1.1-rc.2/packages/compaction/command-compact/README.md)
+- [Subagent delegation](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.1.1-rc.2/packages/subagent/tool-subagent/README.md)
+- [Subagent controls](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.1.1-rc.2/packages/subagent/tool-subagent-control/README.md)
+- [Agent-loop concurrency](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.1.1-rc.2/packages/core/agent-loop/README.md)
+- [Web subagent navigation](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.1.1-rc.2/packages/client/ui-subagent/README.md)
+- [Agent preset authoring](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.1.1-rc.2/packages/preset/agent-presets/README.md)
+- [Source at dsh-v0.1.1-rc.2 (MIT)](https://github.com/deepseek-ai/deepseek-harness/tree/dsh-v0.1.1-rc.2)
+
 **Hermes**
 
 - [Slash commands reference](https://hermes-agent.nousresearch.com/docs/reference/slash-commands)
@@ -854,6 +1076,17 @@ agents.defaults.subagents = {
 - [Modes and commands](https://docs.x.ai/build/modes-and-commands)
 - [CLI reference](https://docs.x.ai/build/cli/reference)
 - [Source code and bundled guide (Apache-2.0)](https://github.com/xai-org/grok-build)
+
+**Goose**
+
+- [Installation and provider setup](https://goose-docs.ai/docs/getting-started/installation/)
+- [CLI commands and keyboard controls](https://goose-docs.ai/docs/guides/goose-cli-commands/)
+- [In-session actions and CLI queue limitation](https://goose-docs.ai/docs/guides/sessions/in-session-actions/)
+- [Smart context management](https://goose-docs.ai/docs/guides/sessions/smart-context-management/)
+- [Reusable and scheduled recipes](https://goose-docs.ai/docs/guides/recipes/session-recipes/)
+- [Subagents](https://goose-docs.ai/docs/guides/context-engineering/subagents/)
+- [Environment variables](https://goose-docs.ai/docs/guides/environment-variables/)
+- [Source at v1.47.0 (Apache-2.0)](https://github.com/aaif-goose/goose/tree/v1.47.0)
 
 **OpenCode**
 
