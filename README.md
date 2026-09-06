@@ -1,7 +1,9 @@
 # Agent Control
 
 A version-pinned reference for interrupting, queuing, steering, goals, loops,
-compaction, and subagents across nine AI coding agents.
+compaction, fresh conversations (`/clear`, `/new`, and `/reset`), and subagents
+across nine AI coding agents. The fresh conversation comparison includes aliases,
+saved-history behavior, and direct sources for each tool.
 
 [Open the reference card](https://mauv.is/agent/) or read the
 [Markdown reference](Agent-Control-Reference.md).

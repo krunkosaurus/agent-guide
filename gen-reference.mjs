@@ -18,8 +18,8 @@ const OUT = join(here, "Agent-Control-Reference.md");
 const html = readFileSync(join(here, "index.html"), "utf8");
 const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 const block = script.slice(script.indexOf("const OPS"), script.indexOf("const VMARK"));
-const { OPS, AGENTS, FLEET_OPS, FLEET, SOURCES, CODEBASES } =
-  new Function(block + "; return {OPS,AGENTS,FLEET_OPS,FLEET,SOURCES,CODEBASES};")();
+const { OPS, AGENTS, FLEET_OPS, FLEET, SOURCES, CODEBASES, FRESH_START } =
+  new Function(block + "; return {OPS,AGENTS,FLEET_OPS,FLEET,SOURCES,CODEBASES,FRESH_START};")();
 
 // Scope to the colophon: "Verified" also appears in the masthead eyebrow.
 const colophon = html.slice(html.indexOf('class="colophon"'));
@@ -42,13 +42,13 @@ const w = (s = "") => out.push(s);
 
 w("# Agent control reference");
 w();
-w(`Verified ${verified}. Every cell read from a running build or a version-matched`);
-w("bundled doc. Each row is pinned to the version beside it — check your own build");
-w("before trusting a gesture.");
+w(`Run and subagent controls verified ${verified}. Fresh conversations checked ${FRESH_START.verified}.`);
+w("Each section lists the versions checked against installed builds or official sources.");
+w("Check your own build before trusting a gesture.");
 w();
 w("> Generated from `index.html` by `gen-reference.mjs`. Edit the card, not this file.");
 w();
-w("## Versions tested");
+w("## Run and subagent versions");
 w();
 w("| Tool | Version |");
 w("| --- | --- |");
@@ -94,6 +94,36 @@ section(
   OPS, AGENTS
 );
 
+w("## Start fresh: clear, new, and reset");
+w();
+w(`Checked ${FRESH_START.verified}. Versions and surfaces are listed separately from the other controls.`);
+w();
+w(FRESH_START.intro);
+w();
+for (const concept of FRESH_START.concepts) w(`- **${concept.name}** — ${concept.description}`);
+w();
+w("| Agent | Version / surface | Fresh conversation | What /clear does |");
+w("| --- | --- | --- | --- |");
+for (const a of FRESH_START.agents) {
+  w(`| **${a.name}** | ${esc(a.ver)} · ${a.surface} | ${token(a)} | ${esc(a.clear)} |`);
+}
+w();
+for (const a of FRESH_START.agents) {
+  w(`### ${a.name}: ${token(a)}`);
+  w();
+  w(`*${a.ver} · ${a.surface}*`);
+  w();
+  w(a.d);
+  w();
+  if (a.aliases.length) { w(`Also starts fresh: ${a.aliases.map(x => "`" + x + "`").join(", ")}.`); w(); }
+  if (a.note) { w(`> **Note.** ${a.note}`); w(); }
+  if (a.warning) { w(`> **Take care.** ${a.warning}`); w(); }
+  w(`**Previous conversation.** ${a.previous}`);
+  w();
+  w(a.links.map(([title, href]) => `[${title}](${href})`).join(" · "));
+  w();
+}
+
 section(
   "When it hands the work to someone else",
   "Eight of the nine ship subagents, and those eight spawn them the same way:\nthe model decides. Pi deliberately leaves subagents to extensions. What\nseparates the tools is whether you can watch a child work, or only read what it\nchose to report when done.",
@@ -111,5 +141,5 @@ for (const s of SOURCES) {
 
 writeFileSync(OUT, out.join("\n").replace(/\n{3,}/g, "\n\n").trimEnd() + "\n");
 console.log(`wrote ${OUT}`);
-console.log(`  ${AGENTS.length} tools · ${OPS.length + FLEET_OPS.length} operations · ` +
-  `${[...AGENTS, ...FLEET].flatMap((a) => a.cells).length} cells`);
+console.log(`  ${AGENTS.length} tools · ${[...AGENTS, ...FLEET].flatMap((a) => a.cells).length} control cells · ` +
+  `${FRESH_START.agents.length} fresh conversation entries`);

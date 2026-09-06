@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Agent control — reference card</title>
-<meta name="description" content="A verified reference for interrupting, queuing, steering, goals, loops, compaction, subagents, and open-source status across nine AI agent harnesses.">
+<meta name="description" content="Compare fresh-session commands, /clear, /new, interrupting, queuing, steering, compaction, and subagents across nine AI agent harnesses.">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#D9DCD4">
 <link rel="canonical" href="https://mauv.is/agent/">
@@ -124,6 +124,27 @@ h1{
   color:var(--ink-mid);
 }
 .deck strong{ color:var(--ink); font-weight:600; }
+
+.jump-nav{
+  display:flex;
+  flex-wrap:wrap;
+  gap:.4rem 1.4rem;
+  margin-top:1.25rem;
+  font-family:var(--f-label);
+  font-size:.72rem;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+.jump-nav a{
+  color:var(--spot);
+  padding:.55rem 0;
+  text-decoration:underline;
+  text-decoration-color:var(--rule);
+  text-underline-offset:.35em;
+}
+.jump-nav a:hover{ text-decoration-color:currentColor; }
+.jump-nav a:focus-visible{ outline:2px solid var(--spot); outline-offset:4px; }
+#run-controls, #start-fresh, #subagents{ scroll-margin-top:1.25rem; }
 
 /* ── hero: one key, nine meanings ──────────────────────────── */
 
@@ -374,6 +395,115 @@ h1{
   color:var(--ink-mid);
 }
 .second-deck strong{ color:var(--ink); font-weight:600; }
+
+/* ── fresh conversations: one readable row per agent ───────── */
+
+.fresh-section{ margin-bottom:0; }
+.fresh-eyebrow{ color:var(--spot); margin:0 0 .65rem; }
+.fresh-concepts{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:1.5rem;
+  margin:1.7rem 0 1.5rem;
+  padding:1rem 0;
+  border-top:1px solid var(--rule);
+  border-bottom:1px solid var(--rule);
+}
+.fresh-concepts dt{ color:var(--ink); margin-bottom:.4rem; }
+.fresh-concepts dd{ margin:0; color:var(--ink-mid); font-size:.86rem; line-height:1.45; }
+.fresh-meta{
+  display:flex;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:.35rem 1rem;
+  color:var(--ink-mid);
+  margin:0 0 .75rem;
+  font-size:.63rem;
+}
+.fresh-header, .fresh-summary{
+  display:grid;
+  grid-template-columns:minmax(9rem,1fr) minmax(8rem,.9fr) minmax(0,1.8fr) 1rem;
+  gap:1rem;
+  align-items:center;
+  padding:.9rem .8rem;
+}
+.fresh-header{ color:var(--ink-mid); border-bottom:2px solid var(--ink); font-size:.63rem; }
+.fresh-item{ border-bottom:1px solid var(--rule); }
+.fresh-summary{ min-height:5rem; cursor:pointer; list-style:none; }
+.fresh-summary::-webkit-details-marker{ display:none; }
+.fresh-summary::marker{ content:""; }
+.fresh-summary:hover, .fresh-item[open]{ background:rgba(255,255,255,.35); }
+.fresh-summary:focus-visible{ outline:2px solid var(--spot); outline-offset:-2px; }
+.fresh-agent, .fresh-command, .fresh-result{ min-width:0; }
+.fresh-agent .nm{
+  display:block;
+  font-family:var(--f-label);
+  text-transform:uppercase;
+  letter-spacing:.07em;
+  font-size:.82rem;
+}
+.fresh-agent .ver{
+  display:block;
+  margin-top:.2rem;
+  color:var(--ink-mid);
+  font-family:var(--f-input);
+  font-size:.68rem;
+}
+.fresh-command .cmd, .fresh-command .ui{ white-space:nowrap; font-size:.84rem; }
+.fresh-result{ color:var(--ink-mid); font-size:.92rem; line-height:1.4; }
+.fresh-result.is-caution{ color:var(--caution); }
+.fresh-result-label{ display:none; }
+.fresh-toggle{ color:var(--spot); font-family:var(--f-input); font-size:1.1rem; text-align:center; }
+.fresh-toggle::before{ content:"+"; }
+.fresh-item[open] .fresh-toggle::before{ content:"−"; }
+.fresh-detail{
+  display:grid;
+  grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);
+  gap:1.5rem 2.5rem;
+  padding:.25rem .8rem 1.35rem;
+  font-size:.94rem;
+  line-height:1.55;
+}
+.fresh-detail > *{ min-width:0; }
+.fresh-detail p{ margin:0 0 .75rem; }
+.fresh-detail p:last-child{ margin-bottom:0; }
+.fresh-detail .note{ margin-top:1rem; }
+.fresh-extra{ color:var(--ink-mid); font-size:.84rem; }
+.fresh-extra b{
+  display:block;
+  margin-bottom:.3rem;
+  color:var(--ink);
+  font-family:var(--f-label);
+  font-size:.61rem;
+  text-transform:uppercase;
+  letter-spacing:.1em;
+  font-weight:500;
+}
+.fresh-links{ display:flex; flex-wrap:wrap; gap:.35rem 1rem; }
+.fresh-links a{ color:var(--spot); text-underline-offset:.2em; }
+
+@media (max-width:640px){
+  .fresh-concepts{ grid-template-columns:1fr; gap:.85rem; margin-top:1.3rem; }
+  .fresh-concepts > div{ display:grid; grid-template-columns:6.6rem minmax(0,1fr); gap:.8rem; }
+  .fresh-concepts dt{ margin:0; padding-top:.1rem; font-size:.6rem; }
+  .fresh-concepts dd{ font-size:.86rem; }
+  .fresh-header{ display:none; }
+  .fresh-list{ border-top:2px solid var(--ink); }
+  .fresh-summary{
+    grid-template-columns:minmax(0,1fr) auto .8rem;
+    gap:.5rem .7rem;
+    padding:1rem .2rem;
+  }
+  .fresh-agent .nm{ font-size:.77rem; }
+  .fresh-agent .ver{ font-size:.63rem; }
+  .fresh-command{ grid-column:2; grid-row:1; }
+  .fresh-command .cmd, .fresh-command .ui{ font-size:.78rem; }
+  .fresh-toggle{ grid-column:3; grid-row:1; }
+  .fresh-result{ grid-column:1 / -1; font-size:.88rem; }
+  .fresh-result-label{ display:inline; color:var(--ink-mid); font-family:var(--f-input); font-size:.74rem; }
+  .fresh-detail{ grid-template-columns:1fr; gap:1rem; padding:.1rem .2rem 1.2rem; }
+  .fresh-extra{ border-top:1px solid var(--rule-soft); padding-top:.9rem; }
+}
 
 /* verification marks */
 .vm{
@@ -1146,6 +1276,9 @@ footer{
   .cell{ cursor:default; }
   .matrix thead th{ position:static; }
   a[href]::after{ content:" (" attr(href) ")"; font-size:.7em; color:#555; }
+  .jump-nav, .fresh-toggle{ display:none; }
+  .fresh-item{ break-inside:avoid; }
+  .fresh-item::details-content{ content-visibility:visible; }
 }
 </style>
 </head>
@@ -1155,14 +1288,19 @@ footer{
 <header class="masthead">
   <div class="eyebrow label">
     <span>Command-line agents</span>
-    <span>Verified 2026-08-22</span>
+    <span>Updated 2026-09-06</span>
   </div>
   <h1>Agent<br>control</h1>
   <p class="deck">
-    Six ways to take hold of a run that is already moving, across nine AI agent
-    harnesses. The gestures are <strong>not interchangeable</strong> — the same key
-    means different things in different tools.
+    Take hold of a running agent, start a fresh conversation, or direct its
+    subagents. Across nine AI harnesses, <strong>the same command can mean
+    different things</strong>.
   </p>
+  <nav class="jump-nav" aria-label="Reference sections">
+    <a href="#run-controls">Run controls</a>
+    <a href="#start-fresh">Start fresh</a>
+    <a href="#subagents">Subagents</a>
+  </nav>
 </header>
 
 <section class="thesis" aria-labelledby="thesis-h">
@@ -1229,7 +1367,7 @@ footer{
   </div>
 </section>
 
-<table class="matrix">
+<table class="matrix" id="run-controls">
   <caption class="label" style="text-align:left;padding-bottom:.75rem;color:var(--ink-mid)">
     Select a control for instructions · codebase status links to license/source
   </caption>
@@ -1237,7 +1375,22 @@ footer{
   <tbody id="matrix-body"></tbody>
 </table>
 
-<section class="second" aria-labelledby="fleet-h">
+<section class="second fresh-section" id="start-fresh" aria-labelledby="fresh-h">
+  <p class="fresh-eyebrow label">Clear · New · Reset</p>
+  <h2 class="second-h" id="fresh-h">Start fresh</h2>
+  <p class="second-deck" id="fresh-intro"></p>
+  <dl class="fresh-concepts" id="fresh-concepts"></dl>
+  <p class="fresh-meta label">
+    <span>Select an agent for aliases, caveats, and sources</span>
+    <span id="fresh-verified"></span>
+  </p>
+  <div class="fresh-header label" aria-hidden="true">
+    <span>Agent / version checked</span><span>Fresh conversation</span><span>What /clear does</span><span></span>
+  </div>
+  <div class="fresh-list" id="fresh-list"></div>
+</section>
+
+<section class="second" id="subagents" aria-labelledby="fleet-h">
   <h2 class="second-h" id="fleet-h">When it hands the work to someone else</h2>
   <p class="second-deck">
     Eight of the nine ship subagents, and those eight spawn them the same way:
@@ -1267,7 +1420,7 @@ footer{
       Check your own build before trusting a gesture.</p>
     </div>
     <div>
-      <h2>Versions tested</h2>
+      <h2>Run / subagent versions</h2>
       <ul id="versions"></ul>
     </div>
     <div>
@@ -1276,8 +1429,8 @@ footer{
     </div>
   </div>
   <div class="colophon">
-    <span>Every cell read from an installed build or a version-matched bundled doc</span>
-    <span>Verified 2026-08-22</span>
+    <span>Run and subagent controls: Verified 2026-08-22</span>
+    <span>Fresh conversations: verified 2026-09-06 · versions shown separately</span>
   </div>
 </footer>
 
@@ -1531,6 +1684,78 @@ const AGENTS = [
     ]
   }
 ];
+
+const FRESH_START = {
+  verified:"2026-09-06",
+  intro:"In Pi, use /new. Across the other agents, /clear can start another conversation, erase the current one, or have no built-in meaning. Here is the fresh-start control for each surface.",
+  concepts:[
+    { name:"Fresh conversation", description:"Begin with empty chat context. Project files and saved rules stay in place." },
+    { name:"Compact", description:"Continue the same task with a summary of older context." },
+    { name:"Clear screen", description:"A cleaner terminal view can leave all model context intact." }
+  ],
+  agents:[
+    { name:"Claude Code", ver:"2.1.259", surface:"CLI", t:"cmd", g:"/clear",
+      clear:"Starts a new conversation",
+      aliases:["/new", "/reset"],
+      d:"Run /clear to start with empty conversation context. Project instructions and settings still apply. An optional name after /clear labels the conversation you are leaving, not the new one.",
+      previous:"Use /resume to reopen the previous conversation. In the same process, the rewind menu also offers the previous session.",
+      links:[["Commands reference", "https://code.claude.com/docs/en/commands"]] },
+    { name:"Codex", ver:"0.153.4", surface:"CLI", t:"cmd", g:"/clear",
+      clear:"New chat + clears the terminal",
+      aliases:["/new"],
+      d:"Both /clear and /new start a fresh chat inside the running CLI. /clear also clears the terminal view; /new leaves that view in place. A name after either command names the new chat.",
+      note:"Ctrl+L only clears the terminal view. It keeps the current conversation context.",
+      previous:"Use /resume to return to a saved chat.",
+      links:[["Clear and new chat", "https://developers.openai.com/codex/cli/slash-commands#clear-the-terminal-and-start-a-new-chat-with-clear"]] },
+    { name:"DeepSeek Harness", ver:"0.1.1-rc.2", surface:"Web", t:"ui", g:"New Session",
+      clear:"No documented /clear command",
+      aliases:[],
+      d:"Click New Session in the Web sidebar, then choose the workspace and session options. The shipped Web interface provides this action for a fresh conversation; /clear is not a documented replacement for it.",
+      note:"The headless CLI has a different flow: each dsh --profile headless invocation creates a fresh persisted agent session for its task.",
+      previous:"Earlier sessions remain available in the workspace's session browser.",
+      links:[["New Session action", "https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.1.1-rc.2/packages/client/ui-sidebar/README.md"], ["Headless CLI", "https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.1.1-rc.2/apps/cli/reference/README.md"]] },
+    { name:"Hermes", ver:"0.21.0", surface:"CLI", t:"cmd", g:"/new",
+      clear:"New session + clears the screen",
+      aliases:["/reset", "/clear"],
+      d:"Use /new or /reset for a new session ID with empty history. /clear also clears the screen and starts a fresh session. Confirm the dialog when prompted. An optional name after /new names the new session.",
+      note:"/clear is a CLI command. In messaging gateways, use /new or /reset.",
+      previous:"Use /resume or /sessions to find saved sessions.",
+      links:[["Session commands", "https://github.com/NousResearch/hermes-agent/blob/79445a49/website/docs/reference/slash-commands.md"]] },
+    { name:"Pi", ver:"0.85.1", surface:"CLI", t:"cmd", g:"/new",
+      clear:"Not a built-in command",
+      aliases:[],
+      d:"Run /new to start a fresh session with empty conversation history. Pi does not ship a /clear alias. Installed extensions can add a command with that name, so its behavior depends on the extension.",
+      note:"Ctrl+L opens Pi's model picker. /compact preserves a summary in the current session; it is not a fresh start.",
+      previous:"The old session remains on disk. Use /resume to reopen it.",
+      links:[["Session commands", "https://pi.dev/docs/latest/sessions"], ["Built-in command registry", "https://github.com/earendil-works/pi/blob/v0.85.1/packages/coding-agent/src/core/slash-commands.ts"]] },
+    { name:"Grok Build", ver:"1.0.4", surface:"CLI", t:"cmd", g:"/new",
+      clear:"Alias for /new",
+      aliases:["/clear"],
+      d:"Run /new or /clear. Both invoke the same new-session action and start a fresh conversation.",
+      previous:"Use /resume to select an earlier session from disk.",
+      links:[["New and resume", "https://github.com/xai-org/grok-build/blob/72a61251fcffb464bcc687aeb5a998e5a98ec0c9/crates/codegen/xai-grok-pager/docs/user-guide/04-slash-commands.md#new"]] },
+    { name:"Goose", ver:"1.47.0", surface:"CLI", t:"cmd", g:"/new",
+      clear:"Empties the current saved session", caution:true,
+      aliases:[],
+      d:"Use /new to create a separate session in the same process, keeping the current provider, model, and extensions. /clear instead replaces the current session's stored conversation with an empty one and resets its token counts.",
+      warning:"Use /new when you want to keep the old conversation. /clear is not an alias and does not preserve that session's saved chat. Providers that manage their own context can reject both controls.",
+      previous:"The previous session stays stored when you use /new.",
+      links:[["CLI commands", "https://github.com/aaif-goose/goose/blob/v1.47.0/crates/goose-cli/src/session/input.rs"], ["Clear and new behavior", "https://github.com/aaif-goose/goose/blob/v1.47.0/crates/goose-cli/src/session/mod.rs"]] },
+    { name:"OpenCode", ver:"1.18.11", surface:"TUI", t:"cmd", g:"/new",
+      clear:"Alias for /new",
+      aliases:["/clear"],
+      d:"Run /new or /clear to start a new session. With the default leader key, the keyboard equivalent is Ctrl+X, then N.",
+      previous:"Use /sessions, /resume, or /continue to switch back to a saved session.",
+      links:[["New session", "https://opencode.ai/docs/tui/#new"], ["Session picker", "https://opencode.ai/docs/tui/#sessions"]] },
+    { name:"OpenClaw", ver:"2026.7.1-2", surface:"TUI", t:"cmd", g:"/new",
+      clear:"Not a listed TUI session command",
+      aliases:[],
+      d:"In this TUI version, /new creates a fresh, isolated session under a new key. /reset resets the current session key in place. /clear is not listed as a built-in session control.",
+      warning:"/new leaves other TUI clients on the old session alone. /reset acts on the current key, so these two commands are not interchangeable in a shared TUI session.",
+      previous:"Use /sessions or the session picker to return to another session key.",
+      links:[["TUI session lifecycle", "https://github.com/openclaw/openclaw/blob/v2026.7.1-2/docs/web/tui.md#slash-commands"]] }
+  ]
+};
 
 const SOURCES = [
   { agent:"Claude Code", links:[
@@ -2017,6 +2242,101 @@ function renderMatrix(ops, agents, headId, bodyId){
 renderMatrix(OPS, AGENTS, "matrix-head", "matrix-body");
 renderMatrix(FLEET_OPS, FLEET, "fleet-head", "fleet-body");
 
+/* Fresh-start rows use native disclosures, with a command visible while closed. */
+document.getElementById("fresh-intro").textContent = FRESH_START.intro;
+document.getElementById("fresh-verified").textContent = `Checked ${FRESH_START.verified}`;
+const conceptList = document.getElementById("fresh-concepts");
+FRESH_START.concepts.forEach(concept => {
+  const group = document.createElement("div");
+  const term = document.createElement("dt");
+  term.className = "label";
+  term.textContent = concept.name;
+  const definition = document.createElement("dd");
+  definition.textContent = concept.description;
+  group.append(term, definition);
+  conceptList.appendChild(group);
+});
+
+const freshList = document.getElementById("fresh-list");
+FRESH_START.agents.forEach((agent, index) => {
+  const row = document.createElement("details");
+  row.className = "fresh-item";
+  row.name = "fresh-start";
+  row.id = `fresh-agent-${index}`;
+
+  const summary = document.createElement("summary");
+  summary.className = "fresh-summary";
+  summary.setAttribute("aria-label", `${agent.name}, ${agent.surface} ${agent.ver}. Start fresh: ${agent.g}. With /clear: ${agent.clear}.`);
+  const identity = document.createElement("span");
+  identity.className = "fresh-agent";
+  const name = document.createElement("span");
+  name.className = "nm"; name.textContent = agent.name;
+  const version = document.createElement("span");
+  version.className = "ver"; version.textContent = `${agent.ver} · ${agent.surface}`;
+  identity.append(name, version);
+  const command = document.createElement("span");
+  command.className = "fresh-command";
+  command.appendChild(tokenEl(agent, false));
+  const result = document.createElement("span");
+  result.className = "fresh-result" + (agent.caution ? " is-caution" : "");
+  const resultLabel = document.createElement("span");
+  resultLabel.className = "fresh-result-label";
+  resultLabel.textContent = "/clear → ";
+  result.append(resultLabel, document.createTextNode(agent.clear));
+  const indicator = document.createElement("span");
+  indicator.className = "fresh-toggle";
+  indicator.setAttribute("aria-hidden", "true");
+  summary.append(identity, command, result, indicator);
+
+  const detail = document.createElement("div");
+  detail.className = "fresh-detail";
+  const explanation = document.createElement("div");
+  const description = document.createElement("p");
+  description.textContent = agent.d;
+  explanation.appendChild(description);
+  if(agent.note) explanation.appendChild(noteEl(agent.note, "", "Note"));
+  if(agent.warning) explanation.appendChild(noteEl(agent.warning, "warn", "Take care"));
+
+  const extra = document.createElement("div");
+  extra.className = "fresh-extra";
+  if(agent.aliases.length){
+    const aliases = document.createElement("p");
+    const label = document.createElement("b");
+    label.textContent = "Also starts fresh";
+    const code = document.createElement("code");
+    code.textContent = agent.aliases.join(" · ");
+    aliases.append(label, code);
+    extra.appendChild(aliases);
+  }
+  const previous = document.createElement("p");
+  const previousLabel = document.createElement("b");
+  previousLabel.textContent = "Previous conversation";
+  previous.append(previousLabel, document.createTextNode(agent.previous));
+  extra.appendChild(previous);
+  const links = document.createElement("div");
+  links.className = "fresh-links";
+  agent.links.forEach(([title, href]) => {
+    const link = document.createElement("a");
+    link.href = href; link.textContent = title; link.rel = "noreferrer";
+    links.appendChild(link);
+  });
+  extra.appendChild(links);
+  detail.append(explanation, extra);
+  row.append(summary, detail);
+  freshList.appendChild(row);
+});
+
+/* Print the full reference, including collapsed native disclosures. */
+let freshPrintState = [];
+window.addEventListener("beforeprint", () => {
+  freshPrintState = [...freshList.children].map(row => ({ row, open:row.open }));
+  freshPrintState.forEach(({ row }) => { row.removeAttribute("name"); row.open = true; });
+});
+window.addEventListener("afterprint", () => {
+  freshPrintState.forEach(({ row, open }) => { row.open = open; row.name = "fresh-start"; });
+  freshPrintState = [];
+});
+
 /* On phones, an expanded instruction belongs beside the operation that opened
    it. Keep each panel's table-row home so resizing restores the desktop layout. */
 const phoneDetails = window.matchMedia("(max-width: 600px)");
@@ -2102,7 +2422,12 @@ if(phoneDetails.addEventListener){
 
 /* Arrow keys wrap within whichever table holds the focused cell. */
 document.addEventListener("keydown", e => {
-  if(e.key === "Escape"){ closeAll(true); return; }
+  if(e.key === "Escape"){
+    const fresh = document.activeElement?.closest(".fresh-item[open]");
+    if(fresh){ fresh.open = false; fresh.querySelector("summary").focus(); }
+    closeAll(!fresh);
+    return;
+  }
   const btn = document.activeElement;
   if(!btn || !btn.classList.contains("cell")) return;
   const grid = btn.dataset.grid;
