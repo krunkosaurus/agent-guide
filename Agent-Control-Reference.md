@@ -1,7 +1,7 @@
 # Agent control reference
 
 Run and subagent controls verified 2026-08-22. Fresh conversations checked 2026-09-06.
-Each section lists the versions checked against installed builds or official sources.
+Start fresh lists its own checked version in each instruction; other controls use the agent's listed version.
 Check your own build before trusting a gesture.
 
 > Generated from `index.html` by `gen-reference.mjs`. Edit the card, not this file.
@@ -27,17 +27,17 @@ flight, DeepSeek Harness and Grok Build queue a follow-up, Hermes interrupts
 it, and the Goose CLI has no mid-run submission. Those differences are why
 this table exists.
 
-| Agent | Cancel & override | Queue | Steer | Goal | Loop | Compact | Open source? |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| **Claude Code** | `Esc` | — | `Enter` | `/goal` | `/loop 5m` | `/compact` | [No](https://github.com/anthropics/claude-code/blob/main/LICENSE.md) · Proprietary |
-| **Codex** | `Esc` | `Tab` | `Enter` | `/goal` | — | `/compact` | [Yes](https://github.com/openai/codex) · Apache-2.0 |
-| **DeepSeek Harness** | `Stop` | `Enter` | `Cmd/Ctrl+Enter` | `/goal` | — | `/compact` | [Yes](https://github.com/deepseek-ai/deepseek-harness) · MIT |
-| **Hermes** | `Enter` | `/queue` | `/steer` | `/goal` | — | `/compress` | [Yes](https://github.com/NousResearch/hermes-agent) · MIT |
-| **Pi** | `Esc` | `Alt+Enter` | `Enter` | — | — | `/compact` | [Yes](https://github.com/earendil-works/pi) · MIT |
-| **Grok Build** | `Ctrl+Enter` | `Enter` | `follow_up_behavior = "steer"` | `/goal` | `/loop 5m` | `/compact` | [Yes](https://github.com/xai-org/grok-build) · Apache-2.0 |
-| **Goose** | `Ctrl+C` | — | — | `/goal` | — | `/compact` | [Yes](https://github.com/aaif-goose/goose) · Apache-2.0 |
-| **OpenCode** | `Esc` | — | `Enter` | — | — | `/compact` | [Yes](https://github.com/anomalyco/opencode) · MIT |
-| **OpenClaw** | `/queue interrupt` | `/queue followup` | `/steer` | `/goal` | — | `/compact` | [Yes](https://github.com/openclaw/openclaw) · MIT |
+| Agent | Cancel & override | Queue | Steer | Goal | Loop | Compact | Start fresh | Open source? |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **Claude Code** | `Esc` | — | `Enter` | `/goal` | `/loop 5m` | `/compact` | `/clear` | [No](https://github.com/anthropics/claude-code/blob/main/LICENSE.md) · Proprietary |
+| **Codex** | `Esc` | `Tab` | `Enter` | `/goal` | — | `/compact` | `/clear` | [Yes](https://github.com/openai/codex) · Apache-2.0 |
+| **DeepSeek Harness** | `Stop` | `Enter` | `Cmd/Ctrl+Enter` | `/goal` | — | `/compact` | `New Session` | [Yes](https://github.com/deepseek-ai/deepseek-harness) · MIT |
+| **Hermes** | `Enter` | `/queue` | `/steer` | `/goal` | — | `/compress` | `/new` | [Yes](https://github.com/NousResearch/hermes-agent) · MIT |
+| **Pi** | `Esc` | `Alt+Enter` | `Enter` | — | — | `/compact` | `/new` | [Yes](https://github.com/earendil-works/pi) · MIT |
+| **Grok Build** | `Ctrl+Enter` | `Enter` | `follow_up_behavior = "steer"` | `/goal` | `/loop 5m` | `/compact` | `/new` | [Yes](https://github.com/xai-org/grok-build) · Apache-2.0 |
+| **Goose** | `Ctrl+C` | — | — | `/goal` | — | `/compact` | `/new` | [Yes](https://github.com/aaif-goose/goose) · Apache-2.0 |
+| **OpenCode** | `Esc` | — | `Enter` | — | — | `/compact` | `/new` | [Yes](https://github.com/anomalyco/opencode) · MIT |
+| **OpenClaw** | `/queue interrupt` | `/queue followup` | `/steer` | `/goal` | — | `/compact` | `/new` | [Yes](https://github.com/openclaw/openclaw) · MIT |
 
 - **Cancel & override** — Stop or redirect. Newest instructions win.
 - **Queue** — Saved for a separate turn after the run finishes.
@@ -45,6 +45,7 @@ this table exists.
 - **Goal** — Keep starting turns until a condition is met.
 - **Loop** — Repeat a prompt on a timer or schedule.
 - **Compact** — Summarize old history to free context. Files untouched.
+- **Start fresh** — Begin with empty chat context. Project files and saved rules stay in place.
 - **Open source?** — Whether the shipped CLI codebase has an open-source license.
 
 ### Claude Code `2.1.220`
@@ -120,6 +121,20 @@ Type the correction and press Enter. Claude reads it as soon as the current tool
 /compact retain the implementation plan, test results, and unresolved risks
 ```
 
+#### Start fresh: `/clear`
+
+*2.1.259 · CLI · Checked 2026-09-06*
+
+*/clear → Starts a new conversation*
+
+Run /clear to start with empty conversation context. Project instructions and settings still apply. An optional name after /clear labels the conversation you are leaving, not the new one.
+
+Also starts fresh: `/new`, `/reset`.
+
+**Previous conversation.** Use /resume to reopen the previous conversation. In the same process, the rewind menu also offers the previous session.
+
+[Commands reference](https://code.claude.com/docs/en/commands)
+
 ### Codex `0.145.0`
 
 #### Cancel & override: `Esc` — *verified in build*
@@ -161,6 +176,22 @@ No native /loop in this CLI. Use /goal for outcome-driven repetition, or an exte
 *then confirm*
 
 Run /compact, then confirm. No focus argument is documented for this version.
+
+#### Start fresh: `/clear`
+
+*0.153.4 · CLI · Checked 2026-09-06*
+
+*/clear → New chat + clears the terminal*
+
+Both /clear and /new start a fresh chat inside the running CLI. /clear also clears the terminal view; /new leaves that view in place. A name after either command names the new chat.
+
+> **Note.** Ctrl+L only clears the terminal view. It keeps the current conversation context.
+
+Also starts fresh: `/new`.
+
+**Previous conversation.** Use /resume to return to a saved chat.
+
+[Clear and new chat](https://developers.openai.com/codex/cli/slash-commands#clear-the-terminal-and-start-a-new-chat-with-clear)
 
 ### DeepSeek Harness `0.1.1-rc.2`
 
@@ -209,6 +240,20 @@ The shipped base has no /loop and does not mount Schedule. A custom profile can 
 Run argument-free /compact while the agent is idle. It summarizes one useful balanced older span, reports the replaced history-item count, and leaves newer queued prompts waiting until the durability checkpoint completes. Automatic pressure compaction remains available on surfaces without a command adapter.
 
 > **Trap.** A busy /compact is refused rather than queued, and this command accepts no focus or range argument.
+
+#### Start fresh: `New Session`
+
+*0.1.1-rc.2 · Web · Checked 2026-09-06*
+
+*/clear → No documented /clear command*
+
+Click New Session in the Web sidebar, then choose the workspace and session options. The shipped Web interface provides this action for a fresh conversation; /clear is not a documented replacement for it.
+
+> **Note.** The headless CLI has a different flow: each dsh --profile headless invocation creates a fresh persisted agent session for its task.
+
+**Previous conversation.** Earlier sessions remain available in the workspace's session browser.
+
+[New Session action](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.1.1-rc.2/packages/client/ui-sidebar/README.md) · [Headless CLI](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.1.1-rc.2/apps/cli/reference/README.md)
 
 ### Hermes `0.19.0`
 
@@ -275,6 +320,22 @@ The canonical command is /compress. /compress <focus> preserves a topic. /compre
 /compress here 2
 ```
 
+#### Start fresh: `/new`
+
+*0.21.0 · CLI · Checked 2026-09-06*
+
+*/clear → New session + clears the screen*
+
+Use /new or /reset for a new session ID with empty history. /clear also clears the screen and starts a fresh session. Confirm the dialog when prompted. An optional name after /new names the new session.
+
+> **Note.** /clear is a CLI command. In messaging gateways, use /new or /reset.
+
+Also starts fresh: `/reset`, `/clear`.
+
+**Previous conversation.** Use /resume or /sessions to find saved sessions.
+
+[Session commands](https://github.com/NousResearch/hermes-agent/blob/79445a49/website/docs/reference/slash-commands.md)
+
 ### Pi `0.84.2`
 
 #### Cancel & override: `Esc` — *verified in build*
@@ -324,6 +385,20 @@ No native /loop and no background-bash manager. Pi recommends tmux for visible l
 ```text
 /compact preserve decisions, test results, and unfinished work
 ```
+
+#### Start fresh: `/new`
+
+*0.85.1 · CLI · Checked 2026-09-06*
+
+*/clear → Not a built-in command*
+
+Run /new to start a fresh session with empty conversation history. Pi does not ship a /clear alias. Installed extensions can add a command with that name, so its behavior depends on the extension.
+
+> **Note.** Ctrl+L opens Pi's model picker. /compact preserves a summary in the current session; it is not a fresh start.
+
+**Previous conversation.** The old session remains on disk. Use /resume to reopen it.
+
+[Session commands](https://pi.dev/docs/latest/sessions) · [Built-in command registry](https://github.com/earendil-works/pi/blob/v0.85.1/packages/coding-agent/src/core/slash-commands.ts)
 
 ### Grok Build `1.0.4`
 
@@ -388,6 +463,20 @@ follow_up_behavior = "steer"
 /compact retain decisions, test results, and unfinished work
 ```
 
+#### Start fresh: `/new`
+
+*1.0.4 · CLI · Checked 2026-09-06*
+
+*/clear → Alias for /new*
+
+Run /new or /clear. Both invoke the same new-session action and start a fresh conversation.
+
+Also starts fresh: `/clear`.
+
+**Previous conversation.** Use /resume to select an earlier session from disk.
+
+[New and resume](https://github.com/xai-org/grok-build/blob/72a61251fcffb464bcc687aeb5a998e5a98ec0c9/crates/codegen/xai-grok-pager/docs/user-guide/04-slash-commands.md#new)
+
 ### Goose `1.47.0`
 
 #### Cancel & override: `Ctrl+C`
@@ -447,6 +536,20 @@ goose schedule add \
 
 > **Trap.** /compact does not accept preservation instructions in this build. Customize the compaction.md prompt template if you need different summarization behavior.
 
+#### Start fresh: `/new`
+
+*1.47.0 · CLI · Checked 2026-09-06*
+
+*/clear → Empties the current saved session*
+
+Use /new to create a separate session in the same process, keeping the current provider, model, and extensions. /clear instead replaces the current session's stored conversation with an empty one and resets its token counts.
+
+> **Trap.** Use /new when you want to keep the old conversation. /clear is not an alias and does not preserve that session's saved chat. Providers that manage their own context can reject both controls.
+
+**Previous conversation.** The previous session stays stored when you use /new.
+
+[CLI commands](https://github.com/aaif-goose/goose/blob/v1.47.0/crates/goose-cli/src/session/input.rs) · [Clear and new behavior](https://github.com/aaif-goose/goose/blob/v1.47.0/crates/goose-cli/src/session/mod.rs)
+
 ### OpenCode `1.18.5`
 
 #### Cancel & override: `Esc` — *verified in build*
@@ -492,6 +595,20 @@ No native /loop. Use an external scheduler or a custom integration.
 /compact or /summarize. The keyboard shortcut is Ctrl+X, then C.
 
 > **Note.** In the 1.18.5 keymap as session_compact, bound to <leader>c, where the leader itself defaults to ctrl+x.
+
+#### Start fresh: `/new`
+
+*1.18.11 · TUI · Checked 2026-09-06*
+
+*/clear → Alias for /new*
+
+Run /new or /clear to start a new session. With the default leader key, the keyboard equivalent is Ctrl+X, then N.
+
+Also starts fresh: `/clear`.
+
+**Previous conversation.** Use /sessions, /resume, or /continue to switch back to a saved session.
+
+[New session](https://opencode.ai/docs/tui/#new) · [Session picker](https://opencode.ai/docs/tui/#sessions)
 
 ### OpenClaw `2026.7.1-2`
 
@@ -560,135 +677,15 @@ openclaw cron add \
 /compact Focus on decisions and unfinished work
 ```
 
-## Start fresh: clear, new, and reset
+#### Start fresh: `/new`
 
-Checked 2026-09-06. Versions and surfaces are listed separately from the other controls.
+*2026.7.1-2 · TUI · Checked 2026-09-06*
 
-In Pi, use /new. Across the other agents, /clear can start another conversation, erase the current one, or have no built-in meaning. Here is the fresh-start control for each surface.
-
-- **Fresh conversation** — Begin with empty chat context. Project files and saved rules stay in place.
-- **Compact** — Continue the same task with a summary of older context.
-- **Clear screen** — A cleaner terminal view can leave all model context intact.
-
-| Agent | Version / surface | Fresh conversation | What /clear does |
-| --- | --- | --- | --- |
-| **Claude Code** | 2.1.259 · CLI | `/clear` | Starts a new conversation |
-| **Codex** | 0.153.4 · CLI | `/clear` | New chat + clears the terminal |
-| **DeepSeek Harness** | 0.1.1-rc.2 · Web | `New Session` | No documented /clear command |
-| **Hermes** | 0.21.0 · CLI | `/new` | New session + clears the screen |
-| **Pi** | 0.85.1 · CLI | `/new` | Not a built-in command |
-| **Grok Build** | 1.0.4 · CLI | `/new` | Alias for /new |
-| **Goose** | 1.47.0 · CLI | `/new` | Empties the current saved session |
-| **OpenCode** | 1.18.11 · TUI | `/new` | Alias for /new |
-| **OpenClaw** | 2026.7.1-2 · TUI | `/new` | Not a listed TUI session command |
-
-### Claude Code: `/clear`
-
-*2.1.259 · CLI*
-
-Run /clear to start with empty conversation context. Project instructions and settings still apply. An optional name after /clear labels the conversation you are leaving, not the new one.
-
-Also starts fresh: `/new`, `/reset`.
-
-**Previous conversation.** Use /resume to reopen the previous conversation. In the same process, the rewind menu also offers the previous session.
-
-[Commands reference](https://code.claude.com/docs/en/commands)
-
-### Codex: `/clear`
-
-*0.153.4 · CLI*
-
-Both /clear and /new start a fresh chat inside the running CLI. /clear also clears the terminal view; /new leaves that view in place. A name after either command names the new chat.
-
-Also starts fresh: `/new`.
-
-> **Note.** Ctrl+L only clears the terminal view. It keeps the current conversation context.
-
-**Previous conversation.** Use /resume to return to a saved chat.
-
-[Clear and new chat](https://developers.openai.com/codex/cli/slash-commands#clear-the-terminal-and-start-a-new-chat-with-clear)
-
-### DeepSeek Harness: `New Session`
-
-*0.1.1-rc.2 · Web*
-
-Click New Session in the Web sidebar, then choose the workspace and session options. The shipped Web interface provides this action for a fresh conversation; /clear is not a documented replacement for it.
-
-> **Note.** The headless CLI has a different flow: each dsh --profile headless invocation creates a fresh persisted agent session for its task.
-
-**Previous conversation.** Earlier sessions remain available in the workspace's session browser.
-
-[New Session action](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.1.1-rc.2/packages/client/ui-sidebar/README.md) · [Headless CLI](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.1.1-rc.2/apps/cli/reference/README.md)
-
-### Hermes: `/new`
-
-*0.21.0 · CLI*
-
-Use /new or /reset for a new session ID with empty history. /clear also clears the screen and starts a fresh session. Confirm the dialog when prompted. An optional name after /new names the new session.
-
-Also starts fresh: `/reset`, `/clear`.
-
-> **Note.** /clear is a CLI command. In messaging gateways, use /new or /reset.
-
-**Previous conversation.** Use /resume or /sessions to find saved sessions.
-
-[Session commands](https://github.com/NousResearch/hermes-agent/blob/79445a49/website/docs/reference/slash-commands.md)
-
-### Pi: `/new`
-
-*0.85.1 · CLI*
-
-Run /new to start a fresh session with empty conversation history. Pi does not ship a /clear alias. Installed extensions can add a command with that name, so its behavior depends on the extension.
-
-> **Note.** Ctrl+L opens Pi's model picker. /compact preserves a summary in the current session; it is not a fresh start.
-
-**Previous conversation.** The old session remains on disk. Use /resume to reopen it.
-
-[Session commands](https://pi.dev/docs/latest/sessions) · [Built-in command registry](https://github.com/earendil-works/pi/blob/v0.85.1/packages/coding-agent/src/core/slash-commands.ts)
-
-### Grok Build: `/new`
-
-*1.0.4 · CLI*
-
-Run /new or /clear. Both invoke the same new-session action and start a fresh conversation.
-
-Also starts fresh: `/clear`.
-
-**Previous conversation.** Use /resume to select an earlier session from disk.
-
-[New and resume](https://github.com/xai-org/grok-build/blob/72a61251fcffb464bcc687aeb5a998e5a98ec0c9/crates/codegen/xai-grok-pager/docs/user-guide/04-slash-commands.md#new)
-
-### Goose: `/new`
-
-*1.47.0 · CLI*
-
-Use /new to create a separate session in the same process, keeping the current provider, model, and extensions. /clear instead replaces the current session's stored conversation with an empty one and resets its token counts.
-
-> **Take care.** Use /new when you want to keep the old conversation. /clear is not an alias and does not preserve that session's saved chat. Providers that manage their own context can reject both controls.
-
-**Previous conversation.** The previous session stays stored when you use /new.
-
-[CLI commands](https://github.com/aaif-goose/goose/blob/v1.47.0/crates/goose-cli/src/session/input.rs) · [Clear and new behavior](https://github.com/aaif-goose/goose/blob/v1.47.0/crates/goose-cli/src/session/mod.rs)
-
-### OpenCode: `/new`
-
-*1.18.11 · TUI*
-
-Run /new or /clear to start a new session. With the default leader key, the keyboard equivalent is Ctrl+X, then N.
-
-Also starts fresh: `/clear`.
-
-**Previous conversation.** Use /sessions, /resume, or /continue to switch back to a saved session.
-
-[New session](https://opencode.ai/docs/tui/#new) · [Session picker](https://opencode.ai/docs/tui/#sessions)
-
-### OpenClaw: `/new`
-
-*2026.7.1-2 · TUI*
+*/clear → Not a listed TUI session command*
 
 In this TUI version, /new creates a fresh, isolated session under a new key. /reset resets the current session key in place. /clear is not listed as a built-in session control.
 
-> **Take care.** /new leaves other TUI clients on the old session alone. /reset acts on the current key, so these two commands are not interchangeable in a shared TUI session.
+> **Trap.** /new leaves other TUI clients on the old session alone. /reset acts on the current key, so these two commands are not interchangeable in a shared TUI session.
 
 **Previous conversation.** Use /sessions or the session picker to return to another session key.
 

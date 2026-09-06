@@ -396,115 +396,6 @@ h1{
 }
 .second-deck strong{ color:var(--ink); font-weight:600; }
 
-/* ── fresh conversations: one readable row per agent ───────── */
-
-.fresh-section{ margin-bottom:0; }
-.fresh-eyebrow{ color:var(--spot); margin:0 0 .65rem; }
-.fresh-concepts{
-  display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:1.5rem;
-  margin:1.7rem 0 1.5rem;
-  padding:1rem 0;
-  border-top:1px solid var(--rule);
-  border-bottom:1px solid var(--rule);
-}
-.fresh-concepts dt{ color:var(--ink); margin-bottom:.4rem; }
-.fresh-concepts dd{ margin:0; color:var(--ink-mid); font-size:.86rem; line-height:1.45; }
-.fresh-meta{
-  display:flex;
-  justify-content:space-between;
-  flex-wrap:wrap;
-  gap:.35rem 1rem;
-  color:var(--ink-mid);
-  margin:0 0 .75rem;
-  font-size:.63rem;
-}
-.fresh-header, .fresh-summary{
-  display:grid;
-  grid-template-columns:minmax(9rem,1fr) minmax(8rem,.9fr) minmax(0,1.8fr) 1rem;
-  gap:1rem;
-  align-items:center;
-  padding:.9rem .8rem;
-}
-.fresh-header{ color:var(--ink-mid); border-bottom:2px solid var(--ink); font-size:.63rem; }
-.fresh-item{ border-bottom:1px solid var(--rule); }
-.fresh-summary{ min-height:5rem; cursor:pointer; list-style:none; }
-.fresh-summary::-webkit-details-marker{ display:none; }
-.fresh-summary::marker{ content:""; }
-.fresh-summary:hover, .fresh-item[open]{ background:rgba(255,255,255,.35); }
-.fresh-summary:focus-visible{ outline:2px solid var(--spot); outline-offset:-2px; }
-.fresh-agent, .fresh-command, .fresh-result{ min-width:0; }
-.fresh-agent .nm{
-  display:block;
-  font-family:var(--f-label);
-  text-transform:uppercase;
-  letter-spacing:.07em;
-  font-size:.82rem;
-}
-.fresh-agent .ver{
-  display:block;
-  margin-top:.2rem;
-  color:var(--ink-mid);
-  font-family:var(--f-input);
-  font-size:.68rem;
-}
-.fresh-command .cmd, .fresh-command .ui{ white-space:nowrap; font-size:.84rem; }
-.fresh-result{ color:var(--ink-mid); font-size:.92rem; line-height:1.4; }
-.fresh-result.is-caution{ color:var(--caution); }
-.fresh-result-label{ display:none; }
-.fresh-toggle{ color:var(--spot); font-family:var(--f-input); font-size:1.1rem; text-align:center; }
-.fresh-toggle::before{ content:"+"; }
-.fresh-item[open] .fresh-toggle::before{ content:"−"; }
-.fresh-detail{
-  display:grid;
-  grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);
-  gap:1.5rem 2.5rem;
-  padding:.25rem .8rem 1.35rem;
-  font-size:.94rem;
-  line-height:1.55;
-}
-.fresh-detail > *{ min-width:0; }
-.fresh-detail p{ margin:0 0 .75rem; }
-.fresh-detail p:last-child{ margin-bottom:0; }
-.fresh-detail .note{ margin-top:1rem; }
-.fresh-extra{ color:var(--ink-mid); font-size:.84rem; }
-.fresh-extra b{
-  display:block;
-  margin-bottom:.3rem;
-  color:var(--ink);
-  font-family:var(--f-label);
-  font-size:.61rem;
-  text-transform:uppercase;
-  letter-spacing:.1em;
-  font-weight:500;
-}
-.fresh-links{ display:flex; flex-wrap:wrap; gap:.35rem 1rem; }
-.fresh-links a{ color:var(--spot); text-underline-offset:.2em; }
-
-@media (max-width:640px){
-  .fresh-concepts{ grid-template-columns:1fr; gap:.85rem; margin-top:1.3rem; }
-  .fresh-concepts > div{ display:grid; grid-template-columns:6.6rem minmax(0,1fr); gap:.8rem; }
-  .fresh-concepts dt{ margin:0; padding-top:.1rem; font-size:.6rem; }
-  .fresh-concepts dd{ font-size:.86rem; }
-  .fresh-header{ display:none; }
-  .fresh-list{ border-top:2px solid var(--ink); }
-  .fresh-summary{
-    grid-template-columns:minmax(0,1fr) auto .8rem;
-    gap:.5rem .7rem;
-    padding:1rem .2rem;
-  }
-  .fresh-agent .nm{ font-size:.77rem; }
-  .fresh-agent .ver{ font-size:.63rem; }
-  .fresh-command{ grid-column:2; grid-row:1; }
-  .fresh-command .cmd, .fresh-command .ui{ font-size:.78rem; }
-  .fresh-toggle{ grid-column:3; grid-row:1; }
-  .fresh-result{ grid-column:1 / -1; font-size:.88rem; }
-  .fresh-result-label{ display:inline; color:var(--ink-mid); font-family:var(--f-input); font-size:.74rem; }
-  .fresh-detail{ grid-template-columns:1fr; gap:1rem; padding:.1rem .2rem 1.2rem; }
-  .fresh-extra{ border-top:1px solid var(--rule-soft); padding-top:.9rem; }
-}
-
 /* verification marks */
 .vm{
   font-size:.62rem;
@@ -557,6 +448,38 @@ h1{
 
 /* ── matrix ────────────────────────────────────────────────── */
 
+.matrix-toolbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:.7rem 1.25rem;
+  padding-bottom:.8rem;
+  color:var(--ink-mid);
+}
+.matrix-toolbar p{ margin:0; }
+.matrix-toolbar .label{ font-size:.63rem; }
+.matrix-navigation{ display:flex; align-items:center; gap:.4rem; }
+.matrix-navigation[hidden]{ display:none; }
+.matrix-navigation span{ margin-right:.5rem; }
+.matrix-navigation button{
+  display:grid;
+  place-items:center;
+  width:2.5rem;
+  height:2.5rem;
+  border:1px solid var(--rule);
+  border-radius:4px;
+  background:rgba(255,255,255,.25);
+  color:var(--spot);
+  font:1.1rem var(--f-input);
+  cursor:pointer;
+}
+.matrix-navigation button:hover:not(:disabled){ background:var(--panel-hi); }
+.matrix-navigation button:disabled{ opacity:.35; cursor:default; }
+.matrix-navigation button:focus-visible{ outline:2px solid var(--spot); outline-offset:2px; }
+.matrix-scroll{ scroll-margin-top:1rem; }
+.matrix-scroll:focus-visible{ outline:2px solid var(--spot); outline-offset:4px; }
+
 .matrix{
   width:100%;
   border-collapse:collapse;
@@ -576,6 +499,46 @@ h1{
 }
 .matrix thead th.corner{ width:8.5rem; }
 .matrix thead th.codebase-head{ width:7.4rem; }
+.matrix thead th:target .op-name{ color:var(--spot); text-decoration:underline; text-underline-offset:.3em; }
+
+/* Every operation gets reading room. Adding columns extends the table instead
+   of shrinking its cells; only this region scrolls, with agent names pinned. */
+@media screen and (min-width:901px){
+  .matrix-scroll{
+    --agent-width:9.5rem;
+    --control-width:10rem;
+    --source-width:8rem;
+    overflow-x:auto;
+    overscroll-behavior-x:contain;
+    scroll-padding-left:var(--agent-width);
+    scrollbar-color:var(--rule) var(--panel);
+    scrollbar-width:thin;
+    padding-bottom:.6rem;
+    isolation:isolate;
+  }
+  .matrix{
+    min-width:calc(var(--agent-width) + var(--column-count) * var(--control-width) + var(--source-width));
+  }
+  .matrix col.agent-column, .matrix thead th.corner{ width:var(--agent-width); }
+  .matrix col.control-column{ width:var(--control-width); }
+  .matrix col.source-column, .matrix thead th.codebase-head{ width:var(--source-width); }
+  .matrix thead th.corner{ left:0; z-index:4; }
+  .matrix tbody th.agent-name{
+    position:sticky;
+    left:0;
+    z-index:2;
+    background:var(--card);
+  }
+  .matrix thead th.corner, .matrix tbody th.agent-name{
+    box-shadow:1px 0 0 var(--rule), 5px 0 9px rgba(23,26,22,.04);
+  }
+  .matrix .detail-shell{
+    position:sticky;
+    left:0;
+    width:var(--viewport-width,100%);
+    max-width:100%;
+  }
+}
 
 .op-name{
   display:block;
@@ -664,6 +627,17 @@ h1{
   font-size:.6rem;
   color:var(--ink-mid);
   line-height:1.45;
+}
+.cell.is-caution .sub{ color:var(--caution); }
+.cell .cell-version{
+  display:block;
+  grid-column:2;
+  grid-row:3;
+  margin-top:.45rem;
+  font-family:var(--f-input);
+  font-size:.62rem;
+  line-height:1.4;
+  color:var(--ink-mid);
 }
 
 .codebase-cell{
@@ -783,6 +757,20 @@ tr.detail-row td{ padding:0; border:0; }
 
 .detail-body p{ margin:0 0 .85rem; max-width:62ch; }
 .detail-body p:last-child{ margin-bottom:0; }
+.detail-version{ font: .69rem/1.5 var(--f-input); color:var(--ink-mid); }
+.detail-facts{ margin:1rem 0; font-size:.9rem; }
+.detail-facts dt{
+  margin-top:.8rem;
+  font-family:var(--f-label);
+  text-transform:uppercase;
+  letter-spacing:.1em;
+  font-size:.61rem;
+  color:var(--ink-mid);
+}
+.detail-facts dd{ margin:.25rem 0 0; max-width:62ch; }
+.detail-links{ display:flex; flex-wrap:wrap; gap:.35rem 1rem; font-size:.83rem; }
+.detail-links a{ color:var(--spot); text-underline-offset:.2em; overflow-wrap:anywhere; }
+.detail-body .note + .note{ margin-top:.85rem; }
 
 .note{
   border-left:2px solid var(--rule);
@@ -868,8 +856,9 @@ footer{
 
 /* ── narrow: matrix restacks into per-agent cards ──────────── */
 
-@media (max-width:900px){
+@media (max-width:900px), print{
   .matrix, .matrix tbody, .matrix tr, .matrix th, .matrix td{ display:block; }
+  .matrix colgroup{ display:none; }
   .matrix thead{ display:none; }
   /* a table-caption inside a block-ified table shrink-wraps; force it full width */
   .matrix caption{ display:block; width:100%; }
@@ -1276,9 +1265,8 @@ footer{
   .cell{ cursor:default; }
   .matrix thead th{ position:static; }
   a[href]::after{ content:" (" attr(href) ")"; font-size:.7em; color:#555; }
-  .jump-nav, .fresh-toggle{ display:none; }
-  .fresh-item{ break-inside:avoid; }
-  .fresh-item::details-content{ content-visibility:visible; }
+  .jump-nav, .matrix-navigation{ display:none; }
+  a[href]::after{ overflow-wrap:anywhere; }
 }
 </style>
 </head>
@@ -1367,28 +1355,22 @@ footer{
   </div>
 </section>
 
-<table class="matrix" id="run-controls">
-  <caption class="label" style="text-align:left;padding-bottom:.75rem;color:var(--ink-mid)">
-    Select a control for instructions · codebase status links to license/source
-  </caption>
-  <thead id="matrix-head"></thead>
-  <tbody id="matrix-body"></tbody>
-</table>
-
-<section class="second fresh-section" id="start-fresh" aria-labelledby="fresh-h">
-  <p class="fresh-eyebrow label">Clear · New · Reset</p>
-  <h2 class="second-h" id="fresh-h">Start fresh</h2>
-  <p class="second-deck" id="fresh-intro"></p>
-  <dl class="fresh-concepts" id="fresh-concepts"></dl>
-  <p class="fresh-meta label">
-    <span>Select an agent for aliases, caveats, and sources</span>
-    <span id="fresh-verified"></span>
-  </p>
-  <div class="fresh-header label" aria-hidden="true">
-    <span>Agent / version checked</span><span>Fresh conversation</span><span>What /clear does</span><span></span>
+<div class="matrix-block" id="run-controls">
+  <div class="matrix-toolbar">
+    <p class="label">Select a control for instructions</p>
+    <div class="matrix-navigation" hidden>
+      <span class="label">Scroll for more controls</span>
+      <button type="button" data-direction="-1" aria-label="Scroll agent controls left" aria-controls="run-scroll">←</button>
+      <button type="button" data-direction="1" aria-label="Scroll agent controls right" aria-controls="run-scroll">→</button>
+    </div>
   </div>
-  <div class="fresh-list" id="fresh-list"></div>
-</section>
+  <div class="matrix-scroll" id="run-scroll" role="region" aria-label="Agent controls" tabindex="0">
+    <table class="matrix" aria-label="Agent controls">
+      <thead id="matrix-head"></thead>
+      <tbody id="matrix-body"></tbody>
+    </table>
+  </div>
+</div>
 
 <section class="second" id="subagents" aria-labelledby="fleet-h">
   <h2 class="second-h" id="fleet-h">When it hands the work to someone else</h2>
@@ -1400,13 +1382,22 @@ footer{
   </p>
 </section>
 
-<table class="matrix">
-  <caption class="label" style="text-align:left;padding-bottom:.75rem;color:var(--ink-mid)">
-    Select a control for instructions · codebase status links to license/source
-  </caption>
-  <thead id="fleet-head"></thead>
-  <tbody id="fleet-body"></tbody>
-</table>
+<div class="matrix-block">
+  <div class="matrix-toolbar">
+    <p class="label">Select a control for instructions</p>
+    <div class="matrix-navigation" hidden>
+      <span class="label">Scroll for more controls</span>
+      <button type="button" data-direction="-1" aria-label="Scroll subagent controls left" aria-controls="fleet-scroll">←</button>
+      <button type="button" data-direction="1" aria-label="Scroll subagent controls right" aria-controls="fleet-scroll">→</button>
+    </div>
+  </div>
+  <div class="matrix-scroll" id="fleet-scroll" role="region" aria-label="Subagent controls" tabindex="0">
+    <table class="matrix" aria-label="Subagent controls">
+      <thead id="fleet-head"></thead>
+      <tbody id="fleet-body"></tbody>
+    </table>
+  </div>
+</div>
 
 <footer>
   <div class="foot-grid">
@@ -1416,7 +1407,8 @@ footer{
       history when they compact. Put durable repository rules in
       <code>AGENTS.md</code>, <code>CLAUDE.md</code>, or the tool's equivalent
       rather than trusting chat history to survive.</p>
-      <p style="margin-top:.8rem">Every cell is pinned to the version in its row.
+      <p style="margin-top:.8rem">Start fresh lists its checked version in each cell;
+      other controls use the version beside the agent's name.
       Check your own build before trusting a gesture.</p>
     </div>
     <div>
@@ -1430,7 +1422,7 @@ footer{
   </div>
   <div class="colophon">
     <span>Run and subagent controls: Verified 2026-08-22</span>
-    <span>Fresh conversations: verified 2026-09-06 · versions shown separately</span>
+    <span>Fresh conversations: verified 2026-09-06 · versions in the Start fresh column</span>
   </div>
 </footer>
 
@@ -1687,12 +1679,6 @@ const AGENTS = [
 
 const FRESH_START = {
   verified:"2026-09-06",
-  intro:"In Pi, use /new. Across the other agents, /clear can start another conversation, erase the current one, or have no built-in meaning. Here is the fresh-start control for each surface.",
-  concepts:[
-    { name:"Fresh conversation", description:"Begin with empty chat context. Project files and saved rules stay in place." },
-    { name:"Compact", description:"Continue the same task with a summary of older context." },
-    { name:"Clear screen", description:"A cleaner terminal view can leave all model context intact." }
-  ],
   agents:[
     { name:"Claude Code", ver:"2.1.259", surface:"CLI", t:"cmd", g:"/clear",
       clear:"Starts a new conversation",
@@ -1756,6 +1742,20 @@ const FRESH_START = {
       links:[["TUI session lifecycle", "https://github.com/openclaw/openclaw/blob/v2026.7.1-2/docs/web/tui.md#slash-commands"]] }
   ]
 };
+
+/* Fresh-start controls have their own version pins; the other columns retain
+   the builds they were checked against. Both use the same matrix renderer. */
+const CONTROL_OPS = [...OPS, {
+  id:"start-fresh", name:"Start fresh",
+  def:"Begin with empty chat context. Project files and saved rules stay in place."
+}];
+const CONTROL_AGENTS = AGENTS.map(agent => {
+  const fresh = FRESH_START.agents.find(entry => entry.name === agent.name);
+  return {...agent, cells:[...agent.cells, {
+    t:fresh.t, g:fresh.g, sub:`/clear → ${fresh.clear}`,
+    d:fresh.d, n:fresh.note, w:fresh.warning, fresh
+  }]};
+});
 
 const SOURCES = [
   { agent:"Claude Code", links:[
@@ -2114,6 +2114,12 @@ function detailEl(agent, opIndex, cell, ops){
 
   const body = document.createElement("div");
   body.className = "detail-body";
+  if(cell.fresh){
+    const version = document.createElement("p");
+    version.className = "detail-version";
+    version.textContent = `${cell.fresh.ver} · ${cell.fresh.surface} · Checked ${FRESH_START.verified}`;
+    body.appendChild(version);
+  }
   const p = document.createElement("p");
   p.textContent = cell.d;
   body.appendChild(p);
@@ -2125,6 +2131,29 @@ function detailEl(agent, opIndex, cell, ops){
     pre.textContent = cell.x;
     body.appendChild(pre);
   }
+  if(cell.fresh){
+    const fresh = cell.fresh;
+    const facts = document.createElement("dl");
+    facts.className = "detail-facts";
+    const entries = [["What /clear does", fresh.clear]];
+    if(fresh.aliases.length) entries.push(["Also starts fresh", fresh.aliases.join(" · ")]);
+    entries.push(["Previous conversation", fresh.previous]);
+    entries.forEach(([label, text]) => {
+      const term = document.createElement("dt");
+      term.textContent = label;
+      const definition = document.createElement("dd");
+      definition.textContent = text;
+      facts.append(term, definition);
+    });
+    const links = document.createElement("div");
+    links.className = "detail-links";
+    fresh.links.forEach(([title, href]) => {
+      const link = document.createElement("a");
+      link.href = href; link.textContent = title; link.rel = "noreferrer";
+      links.appendChild(link);
+    });
+    body.append(facts, links);
+  }
   wrapper.appendChild(body);
   return shell;
 }
@@ -2134,6 +2163,15 @@ const buttons = [];
 /** Build one agent-by-operation matrix. Both tables share this. */
 function renderMatrix(ops, agents, headId, bodyId){
   const thead = document.getElementById(headId);
+  const table = thead.closest("table");
+  table.style.setProperty("--column-count", ops.length);
+  const columns = document.createElement("colgroup");
+  ["agent-column", ...ops.map(() => "control-column"), "source-column"].forEach(name => {
+    const col = document.createElement("col");
+    col.className = name;
+    columns.appendChild(col);
+  });
+  table.prepend(columns);
   const hrow = document.createElement("tr");
   const corner = document.createElement("th");
   corner.className = "corner"; corner.scope = "col";
@@ -2142,6 +2180,7 @@ function renderMatrix(ops, agents, headId, bodyId){
   ops.forEach(o => {
     const th = document.createElement("th");
     th.scope = "col";
+    if(o.id) th.id = o.id;
     const n = document.createElement("span");
     n.className = "op-name"; n.textContent = o.name;
     const d = document.createElement("span");
@@ -2178,12 +2217,14 @@ function renderMatrix(ops, agents, headId, bodyId){
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "cell";
+      if(cell.fresh?.caution) btn.classList.add("is-caution");
       btn.dataset.op = ops[c].name;
       btn.dataset.row = r;
       btn.dataset.col = c;
       btn.dataset.grid = bodyId;
       btn.dataset.rows = agents.length;
       btn.dataset.cols = ops.length;
+      if(ops[c].id) btn.dataset.operation = ops[c].id;
       btn.setAttribute("aria-expanded","false");
       btn.setAttribute("aria-controls", `d-${agent.id}-${c}`);
       const action = cell.t === "none" ? "No native support" : cell.g;
@@ -2197,6 +2238,12 @@ function renderMatrix(ops, agents, headId, bodyId){
         const s = document.createElement("span");
         s.className = "sub"; s.textContent = cell.sub;
         btn.appendChild(s);
+      }
+      if(cell.fresh){
+        const version = document.createElement("span");
+        version.className = "cell-version";
+        version.textContent = `${cell.fresh.ver} · ${cell.fresh.surface}`;
+        btn.appendChild(version);
       }
       btn.addEventListener("click", () => toggle(btn, agent, c));
       buttons.push(btn);
@@ -2239,103 +2286,9 @@ function renderMatrix(ops, agents, headId, bodyId){
   });
 }
 
-renderMatrix(OPS, AGENTS, "matrix-head", "matrix-body");
+renderMatrix(CONTROL_OPS, CONTROL_AGENTS, "matrix-head", "matrix-body");
 renderMatrix(FLEET_OPS, FLEET, "fleet-head", "fleet-body");
 
-/* Fresh-start rows use native disclosures, with a command visible while closed. */
-document.getElementById("fresh-intro").textContent = FRESH_START.intro;
-document.getElementById("fresh-verified").textContent = `Checked ${FRESH_START.verified}`;
-const conceptList = document.getElementById("fresh-concepts");
-FRESH_START.concepts.forEach(concept => {
-  const group = document.createElement("div");
-  const term = document.createElement("dt");
-  term.className = "label";
-  term.textContent = concept.name;
-  const definition = document.createElement("dd");
-  definition.textContent = concept.description;
-  group.append(term, definition);
-  conceptList.appendChild(group);
-});
-
-const freshList = document.getElementById("fresh-list");
-FRESH_START.agents.forEach((agent, index) => {
-  const row = document.createElement("details");
-  row.className = "fresh-item";
-  row.name = "fresh-start";
-  row.id = `fresh-agent-${index}`;
-
-  const summary = document.createElement("summary");
-  summary.className = "fresh-summary";
-  summary.setAttribute("aria-label", `${agent.name}, ${agent.surface} ${agent.ver}. Start fresh: ${agent.g}. With /clear: ${agent.clear}.`);
-  const identity = document.createElement("span");
-  identity.className = "fresh-agent";
-  const name = document.createElement("span");
-  name.className = "nm"; name.textContent = agent.name;
-  const version = document.createElement("span");
-  version.className = "ver"; version.textContent = `${agent.ver} · ${agent.surface}`;
-  identity.append(name, version);
-  const command = document.createElement("span");
-  command.className = "fresh-command";
-  command.appendChild(tokenEl(agent, false));
-  const result = document.createElement("span");
-  result.className = "fresh-result" + (agent.caution ? " is-caution" : "");
-  const resultLabel = document.createElement("span");
-  resultLabel.className = "fresh-result-label";
-  resultLabel.textContent = "/clear → ";
-  result.append(resultLabel, document.createTextNode(agent.clear));
-  const indicator = document.createElement("span");
-  indicator.className = "fresh-toggle";
-  indicator.setAttribute("aria-hidden", "true");
-  summary.append(identity, command, result, indicator);
-
-  const detail = document.createElement("div");
-  detail.className = "fresh-detail";
-  const explanation = document.createElement("div");
-  const description = document.createElement("p");
-  description.textContent = agent.d;
-  explanation.appendChild(description);
-  if(agent.note) explanation.appendChild(noteEl(agent.note, "", "Note"));
-  if(agent.warning) explanation.appendChild(noteEl(agent.warning, "warn", "Take care"));
-
-  const extra = document.createElement("div");
-  extra.className = "fresh-extra";
-  if(agent.aliases.length){
-    const aliases = document.createElement("p");
-    const label = document.createElement("b");
-    label.textContent = "Also starts fresh";
-    const code = document.createElement("code");
-    code.textContent = agent.aliases.join(" · ");
-    aliases.append(label, code);
-    extra.appendChild(aliases);
-  }
-  const previous = document.createElement("p");
-  const previousLabel = document.createElement("b");
-  previousLabel.textContent = "Previous conversation";
-  previous.append(previousLabel, document.createTextNode(agent.previous));
-  extra.appendChild(previous);
-  const links = document.createElement("div");
-  links.className = "fresh-links";
-  agent.links.forEach(([title, href]) => {
-    const link = document.createElement("a");
-    link.href = href; link.textContent = title; link.rel = "noreferrer";
-    links.appendChild(link);
-  });
-  extra.appendChild(links);
-  detail.append(explanation, extra);
-  row.append(summary, detail);
-  freshList.appendChild(row);
-});
-
-/* Print the full reference, including collapsed native disclosures. */
-let freshPrintState = [];
-window.addEventListener("beforeprint", () => {
-  freshPrintState = [...freshList.children].map(row => ({ row, open:row.open }));
-  freshPrintState.forEach(({ row }) => { row.removeAttribute("name"); row.open = true; });
-});
-window.addEventListener("afterprint", () => {
-  freshPrintState.forEach(({ row, open }) => { row.open = open; row.name = "fresh-start"; });
-  freshPrintState = [];
-});
 
 /* On phones, an expanded instruction belongs beside the operation that opened
    it. Keep each panel's table-row home so resizing restores the desktop layout. */
@@ -2420,12 +2373,83 @@ if(phoneDetails.addEventListener){
   phoneDetails.addListener(() => closeAll(false));
 }
 
+/* Scroll controls stay outside the table. Expanded instructions stay as wide
+   as the viewport, even when the selected operation is far to the right. */
+const desktopMatrix = window.matchMedia("(min-width: 901px)");
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+function revealControl(control){
+  if(!desktopMatrix.matches) return;
+  const scroller = control.closest(".matrix-scroll");
+  const pinnedWidth = scroller.querySelector(".agent-name").getBoundingClientRect().width;
+  const viewport = scroller.getBoundingClientRect();
+  const cell = control.getBoundingClientRect();
+  if(cell.left < viewport.left + pinnedWidth){
+    scroller.scrollLeft += cell.left - viewport.left - pinnedWidth;
+  } else if(cell.right > viewport.right){
+    scroller.scrollLeft += cell.right - viewport.right;
+  }
+}
+
+document.querySelectorAll(".matrix-scroll").forEach(scroller => {
+  const navigation = scroller.closest(".matrix-block").querySelector(".matrix-navigation");
+  const previous = navigation.querySelector('[data-direction="-1"]');
+  const next = navigation.querySelector('[data-direction="1"]');
+  function update(){
+    const max = scroller.scrollWidth - scroller.clientWidth;
+    const canScroll = desktopMatrix.matches && max > 1;
+    navigation.hidden = !canScroll;
+    scroller.tabIndex = canScroll ? 0 : -1;
+    scroller.style.setProperty("--viewport-width", `${scroller.clientWidth}px`);
+    previous.disabled = scroller.scrollLeft <= 1;
+    next.disabled = scroller.scrollLeft >= max - 1;
+  }
+  navigation.querySelectorAll("button").forEach(button => {
+    button.addEventListener("click", () => {
+      const pinnedWidth = scroller.querySelector(".agent-name").getBoundingClientRect().width;
+      scroller.scrollBy({
+        left:Number(button.dataset.direction) * (scroller.clientWidth - pinnedWidth),
+        behavior:reducedMotion.matches ? "instant" : "smooth"
+      });
+    });
+  });
+  scroller.addEventListener("scroll", update, {passive:true});
+  scroller.addEventListener("focusin", event => {
+    const control = event.target.closest(".cell, .codebase-cell");
+    if(control) revealControl(control);
+  });
+  new ResizeObserver(update).observe(scroller);
+  update();
+});
+
+/* Keep the existing Start fresh URL useful after merging its section. On
+   desktop reveal the column; on narrow screens reveal the first matching cell. */
+function showStartFresh(){
+  const control = document.querySelector('.cell[data-operation="start-fresh"]');
+  if(desktopMatrix.matches){
+    control.closest(".matrix-scroll").scrollIntoView({block:"start"});
+    revealControl(control);
+  } else {
+    control.scrollIntoView({block:"center"});
+  }
+  control.focus({preventScroll:true});
+}
+document.querySelectorAll('a[href="#start-fresh"]').forEach(link => {
+  link.addEventListener("click", event => {
+    event.preventDefault();
+    if(location.hash !== "#start-fresh") history.pushState(null, "", "#start-fresh");
+    showStartFresh();
+  });
+});
+window.addEventListener("hashchange", () => {
+  if(location.hash === "#start-fresh") showStartFresh();
+});
+if(location.hash === "#start-fresh") requestAnimationFrame(showStartFresh);
+
 /* Arrow keys wrap within whichever table holds the focused cell. */
 document.addEventListener("keydown", e => {
   if(e.key === "Escape"){
-    const fresh = document.activeElement?.closest(".fresh-item[open]");
-    if(fresh){ fresh.open = false; fresh.querySelector("summary").focus(); }
-    closeAll(!fresh);
+    closeAll(true);
     return;
   }
   const btn = document.activeElement;
