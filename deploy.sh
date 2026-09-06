@@ -3,7 +3,8 @@
 # Deploy the agent control reference card to https://mauv.is/agent/
 #
 # Upload the public assets to an SSH-accessible web server.
-# Overrides:  DEPLOY_HOST, DEPLOY_DIR, DEPLOY_URL
+# Required:   DEPLOY_HOST, DEPLOY_DIR
+# Overrides:  DEPLOY_URL, DEPLOY_BACKUP_DIR
 # Flags:      --dry-run   show what would transfer, change nothing
 #
 set -euo pipefail
