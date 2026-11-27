@@ -2,7 +2,7 @@
 
 A version-pinned reference for interrupting, queuing, steering, goals, loops,
 compaction, fresh conversations (`/clear`, `/new`, and `/reset`), and subagents
-across nine AI coding agents. Start fresh sits beside Compact in the main table,
+across ten AI coding agents. Start fresh sits beside Compact in the main table,
 with aliases, saved-history behavior, and direct sources for each tool. Desktop
 tables scroll horizontally as columns are added, with agent names pinned in
 place. On phones, the controls stack into cards for each agent.

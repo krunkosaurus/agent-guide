@@ -42,7 +42,7 @@ const w = (s = "") => out.push(s);
 
 w("# Agent control reference");
 w();
-w(`Run and subagent controls verified ${verified}. Fresh conversations checked ${FRESH_START.verified}.`);
+w(`Run and subagent controls verified ${verified} (Antigravity CLI 2026-11-27). Fresh conversations checked ${FRESH_START.verified} (Antigravity CLI 2026-11-27).`);
 w("Start fresh lists its own checked version in each instruction; other controls use the agent's listed version.");
 w("Check your own build before trusting a gesture.");
 w();
@@ -78,7 +78,7 @@ function section(title, intro, ops, agents) {
       const mark = c.v && MARK[c.v] ? ` — *${MARK[c.v]}*` : "";
       w(`#### ${ops[i].name}: ${tokenLong(c)}${mark}`);
       w();
-      if (c.fresh) { w(`*${c.fresh.ver} · ${c.fresh.surface} · Checked ${FRESH_START.verified}*`); w(); }
+      if (c.fresh) { w(`*${c.fresh.ver} · ${c.fresh.surface} · Checked ${c.fresh.checked || FRESH_START.verified}*`); w(); }
       if (c.sub) { w(`*${c.sub}*`); w(); }
       w(c.d);
       w();
@@ -99,13 +99,13 @@ function section(title, intro, ops, agents) {
 
 section(
   "What Enter actually does",
-  "Press Enter while the agent is working: five of the nine steer the run in\nflight, DeepSeek Harness and Grok Build queue a follow-up, Hermes interrupts\nit, and the Goose CLI has no mid-run submission. Those differences are why\nthis table exists.",
+  "Press Enter while the agent is working: five of the ten steer the run in\nflight, Antigravity CLI, DeepSeek Harness, and Grok Build queue a follow-up,\nHermes interrupts it, and the Goose CLI has no mid-run submission. Those\ndifferences are why this table exists.",
   CONTROL_OPS, CONTROL_AGENTS
 );
 
 section(
   "When it hands the work to someone else",
-  "Eight of the nine ship subagents, and those eight spawn them the same way:\nthe model decides. Pi deliberately leaves subagents to extensions. What\nseparates the tools is whether you can watch a child work, or only read what it\nchose to report when done.",
+  "Nine of the ten ship subagents, and those nine spawn them the same way:\nthe model decides. Pi deliberately leaves subagents to extensions. What\nseparates the tools is whether you can watch a child work, or only read what it\nchose to report when done.",
   FLEET_OPS, FLEET
 );
 

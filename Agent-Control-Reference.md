@@ -1,6 +1,6 @@
 # Agent control reference
 
-Run and subagent controls verified 2026-08-22. Fresh conversations checked 2026-09-06.
+Run and subagent controls verified 2026-08-22 (Antigravity CLI 2026-11-27). Fresh conversations checked 2026-09-06 (Antigravity CLI 2026-11-27).
 Start fresh lists its own checked version in each instruction; other controls use the agent's listed version.
 Check your own build before trusting a gesture.
 
@@ -12,6 +12,7 @@ Check your own build before trusting a gesture.
 | --- | --- |
 | Claude Code | `2.1.220` |
 | Codex | `0.145.0` |
+| Antigravity CLI | `1.5.18` |
 | DeepSeek Harness | `0.1.1-rc.2` |
 | Hermes | `0.19.0` |
 | Pi | `0.84.2` |
@@ -22,15 +23,16 @@ Check your own build before trusting a gesture.
 
 ## What Enter actually does
 
-Press Enter while the agent is working: five of the nine steer the run in
-flight, DeepSeek Harness and Grok Build queue a follow-up, Hermes interrupts
-it, and the Goose CLI has no mid-run submission. Those differences are why
-this table exists.
+Press Enter while the agent is working: five of the ten steer the run in
+flight, Antigravity CLI, DeepSeek Harness, and Grok Build queue a follow-up,
+Hermes interrupts it, and the Goose CLI has no mid-run submission. Those
+differences are why this table exists.
 
 | Agent | Cancel & override | Queue | Steer | Goal | Loop | Compact | Start fresh | Open source? |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Claude Code** | `Esc` | — | `Enter` | `/goal` | `/loop 5m` | `/compact` | `/clear` | [No](https://github.com/anthropics/claude-code/blob/main/LICENSE.md) · Proprietary |
 | **Codex** | `Esc` | `Tab` | `Enter` | `/goal` | — | `/compact` | `/clear` | [Yes](https://github.com/openai/codex) · Apache-2.0 |
+| **Antigravity CLI** | `Esc` | `Enter` | `Alt+M` | `/goal` | `/schedule` | `/compact` | `/clear` | [No](https://antigravity.google/terms) · Proprietary |
 | **DeepSeek Harness** | `Stop` | `Enter` | `Cmd/Ctrl+Enter` | `/goal` | — | `/compact` | `New Session` | [Yes](https://github.com/deepseek-ai/deepseek-harness) · MIT |
 | **Hermes** | `Enter` | `/queue` | `/steer` | `/goal` | — | `/compress` | `/new` | [Yes](https://github.com/NousResearch/hermes-agent) · MIT |
 | **Pi** | `Esc` | `Alt+Enter` | `Enter` | — | — | `/compact` | `/new` | [Yes](https://github.com/earendil-works/pi) · MIT |
@@ -192,6 +194,98 @@ Also starts fresh: `/new`.
 **Previous conversation.** Use /resume to return to a saved chat.
 
 [Clear and new chat](https://developers.openai.com/codex/cli/slash-commands#clear-the-terminal-and-start-a-new-chat-with-clear)
+
+### Antigravity CLI `1.5.18`
+
+#### Cancel & override: `Esc`
+
+*or Ctrl+C · /rewind rolls back*
+
+Press Esc (or Ctrl+C) during an active run to halt the current turn immediately and return focus to the prompt box, then submit your replacement. Pressing Esc twice on an idle prompt clears the draft. To undo earlier turns instead of merely stopping, run /rewind (alias /undo) to roll back the conversation to a previous message.
+
+> **Trap.** Esc is disabled while an inline file-edit diff review prompt is open; accept or reject that edit first. When nothing is running, pressing Ctrl+C twice exits the CLI.
+
+> **Note.** Both Esc and Ctrl+C map to cli.escape in agy 1.5.18, and cli.escape cannot be disabled in keybindings.json. The inline edit prompt explicitly warns “Esc disabled during file edits”.
+
+#### Queue: `Enter`
+
+*the shipped default · Up edits*
+
+While agy is working, type a follow-up and press Enter. With queuedMessages set to "queue" (the shipped default in /config under Queued Messages), the message waits until the current turn finishes. Press Up (or k on the top line in Vim Normal mode) to pull queued messages back into the prompt editor. If you switched Queued Messages to Send Immediately, press Alt+M to queue a single message instead.
+
+> **Trap.** Queued messages also wait while non-daemon background tasks or subagents from the turn are still active. If a turn fails with an error, queued messages stay parked until you send your next message rather than auto-retrying.
+
+> **Note.** Verified in agy 1.5.18 and the ~/.gemini/antigravity-cli/settings.json schema: queuedMessages defaults to "queue" (described in /config as “Queue until after the current turn.”), and prompt.submit_alternate defaults to Alt+M.
+
+#### Steer: `Alt+M` — *verified in build*
+
+*or queuedMessages: "send-immediately"*
+
+With the default Queue setting, type your guidance and press Alt+M to send it right away via prompt.submit_alternate: the message joins the current turn and the agent reads it after its current step. To make ordinary Enter steer every time, switch Queued Messages to Send Immediately in /config or set "queuedMessages": "send-immediately" in ~/.gemini/antigravity-cli/settings.json; Alt+M then flips to queueing one message instead. On macOS, Option+M works out of the box without enabling Option-as-Alt in your terminal.
+
+> **Trap.** The public docs still describe send-immediately as interrupting the agent, and sending immediately while earlier messages are already queued flushes those queued messages into the turn ahead of the new one.
+
+> **Note.** Verified in agy 1.5.18: the in-app /config hint for Send Immediately was corrected in v1.5.13 and reads “Send into the current turn; the agent reads it after its current step.” Under the hood it maps to MESSAGE_DELIVERY_STRATEGY_NEXT_INVOCATION (versus MESSAGE_DELIVERY_STRATEGY_WHEN_IDLE for queue). Set AGY_CLI_MAC_OPTION_AS_ALT=0 to disable the macOS Option-key default.
+
+```text
+{
+  "queuedMessages": "send-immediately"
+}
+```
+
+#### Goal: `/goal`
+
+*no iteration cap · stop in chat*
+
+/goal <objective> runs autonomously across turns without pausing for intermediate confirmation. Whenever the agent tries to finish, a goal stop hook blocks completion and forces an evidence audit against your request until every deliverable is verified. Only one goal is active per conversation; starting another /goal cancels the prior one. To cancel without replacing it, tell the agent to stop or cancel in a follow-up message.
+
+> **Trap.** There is no /goal clear or /goal pause subcommand here, and there is no built-in iteration cap. Goal mode changes only stopping behavior, so normal tool permissions and artifact review prompts still pause for approval.
+
+> **Note.** Verified against agy 1.5.18 and the /goal guide. Forked sessions and /btw side questions cancel any inherited goal at the fork point so they do not loop.
+
+```text
+/goal Migrate the auth package to OAuth2 and verify all unit and integration tests pass
+```
+
+#### Loop: `/schedule`
+
+*timer or 5-field cron · /tasks cancels*
+
+/schedule <when> <task> asks the agent to create a non-blocking one-shot timer (DurationSeconds, with optional early-cancel TimerCondition) or a recurring five-field cron schedule (CronExpression, optional MaxIterations and IsDaemon) in the current conversation. Each trigger wakes the agent with your prompt as a high-priority notification. Active timers and schedules appear in /tasks, where k kills an entry, or you can ask the agent to cancel them.
+
+> **Trap.** There is no /loop command, and /schedule is scoped to the current conversation; non-daemon schedules stop with the task that created them. For recurring jobs that outlive a session, use Automations (/automation in the Antigravity App) or a sidecar.json.
+
+```text
+/schedule every 5 minutes for the next 30 minutes, check whether the deploy finished
+```
+
+#### Compact: `/compact`
+
+*optional message · auto-compacts*
+
+/compact summarizes earlier turns into a structured continuation checkpoint and stops without calling the agent again. /compact <message> guides the summary with your text and immediately continues working on that request in the same turn. Antigravity also compacts automatically near the context limit; set AGY_CLI_AUTO_COMPACT_OVERRIDE to a token count, shorthand (800K), or percentage (80%) to override the threshold, and inspect the result with /context. Press Esc or Ctrl+C while compacting to cancel cleanly.
+
+> **Trap.** Only a leading /compact triggers compaction; if text or attachments appear before it, it is sent as a normal prompt. Bare /compact before the agent has finished one response does nothing.
+
+```text
+/compact Keep the OAuth findings, and now add unit tests for the new middleware
+```
+
+#### Start fresh: `/clear`
+
+*1.5.18 · CLI · Checked 2026-11-27*
+
+*/clear → Clears terminal + starts new conversation*
+
+Run /clear or its alias /new to clear the terminal view and start a fresh conversation with empty history. Loaded workspace rules, skills, and settings stay active. /clear is interactive-only and is refused in headless print mode (-p).
+
+> **Note.** Ctrl+L only refreshes and clears the terminal screen without resetting conversation context. /rewind (alias /undo) rolls back earlier turns in the same conversation, and /fork (alias /branch) clones the current thread.
+
+Also starts fresh: `/new`.
+
+**Previous conversation.** Earlier conversations stay saved in ~/.gemini/antigravity-cli/conversations (unpruned by default since v1.5.15). Use /resume (aliases /switch, /conversation) in the TUI, or launch with agy -c / --continue or agy -r / --conversation <id>.
+
+[CLI commands reference](https://antigravity.google/docs/cli/reference#core-slash-commands) · [Resume conversations](https://antigravity.google/docs/cli/commands/resume)
 
 ### DeepSeek Harness `0.1.1-rc.2`
 
@@ -693,7 +787,7 @@ In this TUI version, /new creates a fresh, isolated session under a new key. /re
 
 ## When it hands the work to someone else
 
-Eight of the nine ship subagents, and those eight spawn them the same way:
+Nine of the ten ship subagents, and those nine spawn them the same way:
 the model decides. Pi deliberately leaves subagents to extensions. What
 separates the tools is whether you can watch a child work, or only read what it
 chose to report when done.
@@ -702,6 +796,7 @@ chose to report when done.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Claude Code** | `Task tool` | `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` | `/tasks` | `/tasks` | `/tasks` | `.claude/agents/*.md` | [No](https://github.com/anthropics/claude-code/blob/main/LICENSE.md) · Proprietary |
 | **Codex** | `spawn_agent` | `multi_agent.max_concurrent_subagents` | `/agent` | `/agent` | `close_agent` | `default_subagent_model` | [Yes](https://github.com/openai/codex) · Apache-2.0 |
+| **Antigravity CLI** | `invoke_subagent` | — | `/agents` | `Enter` | `k` | `.agents/agents/*.md` | [No](https://antigravity.google/terms) · Proprietary |
 | **DeepSeek Harness** | `subagent` | `maxParallelToolCalls` | `list_agents` | `N subagents` | `Stop` | `agent.cordis.yml` | [Yes](https://github.com/deepseek-ai/deepseek-harness) · MIT |
 | **Hermes** | `delegate_task` | `delegation.max_concurrent_children` | `/agents` | `tail -f` | `/stop` | `delegate_task(model:)` | [Yes](https://github.com/NousResearch/hermes-agent) · MIT |
 | **Pi** | — | — | — | `Ctrl+O` | `Ctrl+C` | `.pi/agents/*.md` | [Yes](https://github.com/earendil-works/pi) · MIT |
@@ -815,6 +910,76 @@ close_agent is described as close, shutdown, or stop against an agent or subagen
 *+ reasoning effort*
 
 default_subagent_model and default_subagent_reasoning_effort decide what sub-agents run as, so you can keep the parent expensive and the children cheap.
+
+### Antigravity CLI `1.5.18`
+
+#### Spawn: `invoke_subagent` *(model-invoked)*
+
+*async · clean context · /swarm too*
+
+Model-invoked through invoke_subagent: the parent delegates work to a built-in type (research, browser, self, or image-generator), a custom agent, or a transient agent created with define_subagent. Each subagent runs asynchronously in the background with a clean context window and its own conversation, using inherit, branch (isolated Git worktree), or share workspace modes. For coordinated multi-agent jobs, /swarm <task>, /boost <task>, /teamwork <task>, and /run-workflow <task> are user-invoked orchestrators.
+
+> **Trap.** Subagents do not inherit parent conversation history, so anything they need must go in their prompt. /boost and /teamwork require paid plans.
+
+> **Note.** Verified in agy 1.5.18 and the Custom subagents guide. You can message an existing running or idle subagent directly from the CLI prompt by starting your message with @<type>:<role>.
+
+#### Concurrency: no native support — *verified in build*
+
+*no user cap · max depth 10*
+
+Antigravity CLI exposes no user-configurable concurrency cap on parallel subagents in settings.json, CLI flags, or agent frontmatter; the parent can invoke multiple subagents concurrently. Nesting is capped instead: a maximum nesting depth of 10 levels beneath the primary agent is strictly enforced.
+
+> **Note.** Checked against the published settings.json schema, agy --help, and the 1.5.18 binary. The binary enforces “maximum subagent nesting depth (%d) exceeded” while exposing no concurrent-subagent limit setting to users.
+
+#### Roster: `/agents`
+
+*plus active bar below prompt*
+
+/agents opens the interactive Agent Manager panel showing available custom agents alongside a live Subagents list grouped by triggering prompt, with each child's id, role, state (running, done, error, or killed), and current step. Active subagents and background tasks also appear in a live list below the prompt box (hideable via hideActiveItems in settings.json). Use /tasks separately for background shells, timers, and /btw queries, and /swarm board (or Alt+S) for a swarm roster.
+
+> **Trap.** /tasks tracks background shell commands, /schedule jobs, and /btw queries rather than subagents; use /agents for subagents.
+
+#### Inspect: `Enter`
+
+*in /agents · Alt+J jumps to approvals*
+
+Highlight any subagent in /agents and press Enter to open the full-screen Subagent Detail View showing its internal thoughts, tool calls, stdout, and pending approvals (Esc returns). While in the main prompt, press Alt+J to jump directly into the next subagent waiting on approval, or Ctrl+K to approve a pending subagent action in place. Start a prompt with @<type>:<role> to message a running or idle subagent directly; historical transcripts also remain on disk as JSONL logs.
+
+> **Trap.** Do not poll a subagent waiting for completion: subagents push completion notifications back to the parent automatically.
+
+> **Note.** Verified in agy 1.5.18 and the /agents and subagents docs. Pressing A or D inside /agents also approves or denies inline tool requests without opening Detail View.
+
+#### Stop: `k`
+
+*in /agents · or manage_subagents*
+
+Open /agents, highlight a running subagent, and press k to terminate it and all of its child threads (CancelSubagent). The parent agent can also terminate one or all direct subagents programmatically via manage_subagents (actions kill and kill_all). Killing a subagent is permanent and cleans up any temporary Git worktree it created; historical JSONL logs remain readable.
+
+> **Trap.** k only targets active (running) subagents in /agents, and a killed subagent cannot be revived—unlike an idle one, which wakes up when messaged.
+
+#### Define: `.agents/agents/*.md`
+
+*frontmatter · or define_subagent*
+
+Define reusable custom agents as Markdown files with YAML frontmatter in .agents/agents/<name>.md (or <name>/agent.md) for a workspace, ~/.gemini/config/agents/ globally, or inside plugins. Frontmatter sets name, description, tools, mainAgent, subagent, model (inherit, flash, or pro), commandExecutionPolicy, mcpServers, skills, and plugins, followed by the system prompt. The parent agent can also create session-scoped subagent types dynamically with define_subagent.
+
+> **Trap.** Files placed directly under .agents/ or ~/.gemini/config/ are ignored; definitions must live under an agents/ subdirectory. Misspelling a tool name in the tools list is a documented cause of subagent hangs. Selecting a custom agent in /agents mid-session forks the conversation.
+
+```text
+---
+name: code-auditor
+description: Security audit and code quality reviewer.
+tools:
+  - view_file
+  - grep_search
+  - run_command
+subagent: true
+mainAgent: false
+model: pro
+commandExecutionPolicy: sandbox
+---
+You are an expert security auditor...
+```
 
 ### DeepSeek Harness `0.1.1-rc.2`
 
@@ -1170,6 +1335,23 @@ agents.defaults.subagents = {
 
 - [Developer commands and interactive shortcuts](https://learn.chatgpt.com/docs/developer-commands?surface=cli)
 - [Source code (Apache-2.0)](https://github.com/openai/codex)
+
+**Antigravity CLI**
+
+- [CLI commands and keybindings](https://antigravity.google/docs/cli/reference)
+- [CLI settings and tips](https://antigravity.google/docs/cli/using)
+- [Settings and queuedMessages](https://antigravity.google/docs/settings?tab=cli)
+- [Prompting and interaction](https://antigravity.google/docs/cli/prompting)
+- [Managing conversations](https://antigravity.google/docs/cli/conversations)
+- [Resume command (/resume)](https://antigravity.google/docs/cli/commands/resume)
+- [Goal command (/goal)](https://antigravity.google/docs/commands/goal)
+- [Schedule command (/schedule)](https://antigravity.google/docs/commands/schedule)
+- [Compact command (/compact)](https://antigravity.google/docs/commands/compact)
+- [Custom subagents](https://antigravity.google/docs/subagents)
+- [Agents command (/agents)](https://antigravity.google/docs/cli/commands/agents)
+- [Swarm (/swarm)](https://antigravity.google/docs/swarm)
+- [CLI changelog](https://antigravity.google/docs/changelog)
+- [Terms of Service (proprietary)](https://antigravity.google/terms)
 
 **DeepSeek Harness**
 
